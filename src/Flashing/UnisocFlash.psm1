@@ -1,0 +1,276 @@
+# Unisoc/SPD flashing via ResearchDownload (CmdDloader)
+# Supports: SM-T509 (Unisoc T618 / UMS512)
+# Firmware format: Unisoc PAC file
+# Windows PowerShell 5.1 — not tested on real devices yet.
+
+Import-Module (Join-Path $PSScriptRoot '../Connectivity/TabletConnectivity.psm1') -ErrorAction Stop
+
+# ---------------------------------------------------------------- private helpers
+
+function Resolve-CmdDloaderPath {
+    param([Parameter(Mandatory)][string]$EnginesRoot)
+    $exe = Join-Path $EnginesRoot 'SPDResearchTool\SPD Research Tool R24.0.0003\CmdDloader.exe'
+    if (!(Test-Path -LiteralPath $exe -PathType Leaf)) {
+        # Try alternate path without version subfolder
+        $alt = Join-Path $EnginesRoot 'SPDResearchTool\CmdDloader.exe'
+        if (Test-Path -LiteralPath $alt -PathType Leaf) {
+            return (Resolve-Path -LiteralPath $alt -ErrorAction Stop).Path
+        }
+        throw ('CmdDloader.exe not found. Expected: ' + $exe + '. Extract SPDResearchToolR24.0.0003.7z to engines\SPDResearchTool\.')
+    }
+    (Resolve-Path -LiteralPath $exe -ErrorAction Stop).Path
+}
+
+function Resolve-ResearchDownloadPath {
+    param([Parameter(Mandatory)][string]$EnginesRoot)
+    $exe = Join-Path $EnginesRoot 'SPDResearchTool\SPD Research Tool R24.0.0003\ResearchDownload.exe'
+    if (!(Test-Path -LiteralPath $exe -PathType Leaf)) {
+        $alt = Join-Path $EnginesRoot 'SPDResearchTool\ResearchDownload.exe'
+        if (Test-Path -LiteralPath $alt -PathType Leaf) {
+            return (Resolve-Path -LiteralPath $alt -ErrorAction Stop).Path
+        }
+        throw ('ResearchDownload.exe not found. Expected: ' + $exe + '. Extract SPDResearchToolR24.0.0003.7z to engines\SPDResearchTool\.')
+    }
+    (Resolve-Path -LiteralPath $exe -ErrorAction Stop).Path
+}
+
+function Invoke-ExternalProcess {
+    param(
+        [Parameter(Mandatory)][string]$Exe,
+        [Parameter(Mandatory)][string[]]$Arguments,
+        [int]$TimeoutSeconds = 600,
+        [string]$WorkingDirectory
+    )
+    $psi = New-Object System.Diagnostics.ProcessStartInfo
+    $psi.FileName = $Exe
+    $psi.Arguments = ($Arguments | ForEach-Object { if ($_ -match '\s') { '"' + $_ + '"' } else { $_ } }) -join ' '
+    $psi.UseShellExecute = $false
+    $psi.RedirectStandardOutput = $true
+    $psi.RedirectStandardError = $true
+    $psi.CreateNoWindow = $true
+    if ($WorkingDirectory) { $psi.WorkingDirectory = $WorkingDirectory }
+
+    $proc = [System.Diagnostics.Process]::Start($psi)
+    $stdout = $proc.StandardOutput.ReadToEnd()
+    $stderr = $proc.StandardError.ReadToEnd()
+    $exited = $proc.WaitForExit($TimeoutSeconds * 1000)
+    if (!$exited) {
+        try { $proc.Kill() } catch {}
+        throw ('Process timed out after ' + $TimeoutSeconds + 's: ' + $Exe)
+    }
+    [pscustomobject]@{ ExitCode = $proc.ExitCode; Stdout = $stdout; Stderr = $stderr }
+}
+
+# ---------------------------------------------------------------- SPD detection
+
+<#
+.SYNOPSIS
+Checks if a Unisoc/SPD device is connected in download mode.
+.DESCRIPTION
+Looks for USB devices with SPD download mode VID:PID (1782:4D00).
+#>
+function Test-UnisocSpdMode {
+    [CmdletBinding()]
+    param()
+    $connections = @(Get-TabletConnection)
+    $spdDevices = @($connections | Where-Object {
+        ($_.Vid -eq '1782' -and $_.Pid -in @('4D00','4D10','4D11','4D12')) -or
+        ($_.FriendlyName -match 'SPRD|Spreadtrum|SPD')
+    })
+    $spdDevices.Count -gt 0
+}
+
+<#
+.SYNOPSIS
+Gets SPD device connection details.
+#>
+function Get-UnisocSpdDevice {
+    [CmdletBinding()]
+    param()
+    $connections = @(Get-TabletConnection)
+    $spdDevices = @($connections | Where-Object {
+        ($_.Vid -eq '1782' -and $_.Pid -in @('4D00','4D10','4D11','4D12')) -or
+        ($_.FriendlyName -match 'SPRD|Spreadtrum|SPD')
+    })
+    if ($spdDevices.Count -eq 0) {
+        throw 'No Unisoc/SPD device detected in download mode. Power off the tablet, hold Vol- and connect USB cable.'
+    }
+    $spdDevices[0]
+}
+
+# ---------------------------------------------------------------- PAC file validation
+
+<#
+.SYNOPSIS
+Validates a Unisoc PAC firmware file.
+.DESCRIPTION
+PAC files are Unisoc's firmware container format.
+Checks file existence and basic header validation.
+#>
+function Test-UnisocPacFile {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)][string]$PacPath
+    )
+    if (!(Test-Path -LiteralPath $PacPath -PathType Leaf)) {
+        throw ('PAC firmware file not found: ' + $PacPath)
+    }
+    $ext = [System.IO.Path]::GetExtension($PacPath).ToLower()
+    if ($ext -ne '.pac') {
+        Write-Verbose ('Warning: file extension is ' + $ext + ', expected .pac')
+    }
+    $size = (Get-Item -LiteralPath $PacPath).Length
+    if ($size -lt 1MB) {
+        throw ('PAC file is too small (' + [math]::Round($size/1MB,1) + ' MB). Expected at least 1 MB for a valid firmware.')
+    }
+    [pscustomobject]@{
+        Path = $PacPath
+        Name = (Split-Path $PacPath -Leaf)
+        SizeMB = [math]::Round($size / 1MB, 1)
+        Valid = $true
+    }
+}
+
+# ---------------------------------------------------------------- SPD flash
+
+<#
+.SYNOPSIS
+Flashes firmware to a Unisoc/SPD device via CmdDloader (command-line ResearchDownload).
+.PARAMETER PacPath
+Path to the .pac firmware file.
+.PARAMETER EnginesRoot
+Path to engines folder containing SPD Research Tool.
+#>
+function Invoke-UnisocCmdFlash {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)][string]$PacPath,
+        [Parameter(Mandatory)][string]$EnginesRoot
+    )
+
+    $cmdDloader = Resolve-CmdDloaderPath -EnginesRoot $EnginesRoot
+
+    # Validate PAC file
+    $pacInfo = Test-UnisocPacFile -PacPath $PacPath
+
+    # Verify SPD device connected
+    if (!(Test-UnisocSpdMode)) {
+        throw 'No Unisoc/SPD device detected in download mode. Power off the tablet, hold Vol- and connect USB cable.'
+    }
+
+    Write-Verbose ('Flashing PAC: ' + $pacInfo.Name + ' (' + $pacInfo.SizeMB + ' MB)')
+
+    # CmdDloader command-line syntax:
+    # CmdDloader.exe -pac <path.pac>
+    $workDir = Split-Path $cmdDloader -Parent
+    $result = Invoke-ExternalProcess -Exe $cmdDloader -Arguments @('-pac', $PacPath) -TimeoutSeconds 1800 -WorkingDirectory $workDir
+
+    [pscustomobject]@{
+        Success  = ($result.ExitCode -eq 0)
+        ExitCode = $result.ExitCode
+        PacFile  = $pacInfo.Name
+        SizeMB   = $pacInfo.SizeMB
+        Stdout   = $result.Stdout
+        Stderr   = $result.Stderr
+    }
+}
+
+<#
+.SYNOPSIS
+Launches ResearchDownload GUI for manual SPD flashing.
+.DESCRIPTION
+When CmdDloader doesn't support a specific PAC format or the user
+prefers GUI control, this launches the ResearchDownload GUI.
+#>
+function Start-ResearchDownloadGui {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)][string]$EnginesRoot,
+        [string]$PacPath
+    )
+
+    $rdExe = Resolve-ResearchDownloadPath -EnginesRoot $EnginesRoot
+    $workDir = Split-Path $rdExe -Parent
+
+    if ($PacPath -and (Test-Path -LiteralPath $PacPath -PathType Leaf)) {
+        # Launch with PAC preloaded
+        Start-Process -FilePath $rdExe -WorkingDirectory $workDir
+        Write-Verbose ('ResearchDownload launched. Load PAC manually: ' + $PacPath)
+    } else {
+        Start-Process -FilePath $rdExe -WorkingDirectory $workDir
+        Write-Verbose 'ResearchDownload launched. Load a PAC firmware file and click Start.'
+    }
+
+    [pscustomobject]@{
+        State   = 'Launched'
+        Message = 'ResearchDownload GUI opened. Select the PAC firmware file and click Start Downloading.'
+        ExePath = $rdExe
+    }
+}
+
+<#
+.SYNOPSIS
+Full Unisoc/SPD flash workflow.
+.DESCRIPTION
+Complete pipeline for SM-T509 flashing:
+1. Detect SPD device
+2. Validate PAC firmware
+3. Flash via CmdDloader (or launch GUI)
+#>
+function Start-UnisocFlash {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)][string]$PacPath,
+        [Parameter(Mandatory)][string]$EnginesRoot,
+        [switch]$UseGui
+    )
+
+    $started = Get-Date
+
+    try {
+        # Step 1: Validate PAC
+        $pacInfo = Test-UnisocPacFile -PacPath $PacPath
+
+        # Step 2: Check device
+        if (!(Test-UnisocSpdMode)) {
+            throw 'No Unisoc/SPD device detected. To enter SPD download mode on SM-T509: power off, hold Vol- then connect USB cable.'
+        }
+
+        # Step 3: Flash
+        if ($UseGui) {
+            $guiResult = Start-ResearchDownloadGui -EnginesRoot $EnginesRoot -PacPath $PacPath
+            [pscustomobject]@{
+                State   = 'GuiLaunched'
+                Model   = 'SM-T509'
+                PacFile = $pacInfo.Name
+                SizeMB  = $pacInfo.SizeMB
+                Message = $guiResult.Message
+                Started = $started
+                Finished = Get-Date
+            }
+        } else {
+            $flashResult = Invoke-UnisocCmdFlash -PacPath $PacPath -EnginesRoot $EnginesRoot
+            [pscustomobject]@{
+                State   = if ($flashResult.Success) { 'Completed' } else { 'Failed' }
+                Model   = 'SM-T509'
+                PacFile = $pacInfo.Name
+                SizeMB  = $pacInfo.SizeMB
+                Message = if ($flashResult.Success) { 'SPD flash completed. Disconnect and power on the device.' } else { 'SPD flash failed. Check logs.' }
+                Stdout  = $flashResult.Stdout
+                Stderr  = $flashResult.Stderr
+                Started = $started
+                Finished = Get-Date
+            }
+        }
+    } catch {
+        [pscustomobject]@{
+            State   = 'Failed'
+            Model   = 'SM-T509'
+            Message = $_.Exception.Message
+            Started = $started
+            Finished = Get-Date
+        }
+    }
+}
+
+Export-ModuleMember -Function Test-UnisocSpdMode, Get-UnisocSpdDevice, Test-UnisocPacFile, Invoke-UnisocCmdFlash, Start-ResearchDownloadGui, Start-UnisocFlash

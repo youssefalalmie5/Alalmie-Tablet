@@ -1,5 +1,7 @@
 # Received Windows dependency packages
 
+> **Update 2026-12-01:** the binaries listed here are now committed in `engines/`. See `engines/README.md` for the current inventory and hashes; statements below about downloads failing or no binaries being committed are historical.
+
 Five packages received and statically inspected on 2026-11-30. No execution, installation, build, deployment or release. Binary files are not committed; this is an inventory only.
 
 | Package | Bytes | SHA-256 |

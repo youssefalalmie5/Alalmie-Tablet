@@ -1,5 +1,7 @@
 # Official downloads — Windows
 
+> **Update 2026-12-01:** the binaries listed here are now committed in `engines/`. See `engines/README.md` for the current inventory and hashes; statements below about downloads failing or no binaries being committed are historical.
+
 Verified upstream pages, 2026-11-30. No binaries committed, no execution or build.
 
 | Dependency | Official download/source | Status |

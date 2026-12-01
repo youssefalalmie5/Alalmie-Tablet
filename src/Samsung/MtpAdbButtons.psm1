@@ -29,10 +29,9 @@ function Invoke-SamsungMtpAdbButton {
         switch ($Id) {
             'mtp-info' {
                 if ([string]::IsNullOrWhiteSpace($InstanceId)) { throw 'Select a connected MTP device first.' }
-                $devices = @(Get-TabletMtp | Where-Object { $_.InstanceId -eq $InstanceId })
-                if ($devices.Count -ne 1) { throw 'Selected MTP device is not present or is ambiguous.' }
-                $data = $devices[0]
-                $message = 'Windows portable-device metadata read. Full MTP protocol properties are not implemented.'
+                $data = Get-TabletMtpInfo -InstanceId $InstanceId
+                if (!$data.IsSamsungUsb) { throw ('Selected MTP device is not a Samsung USB device (VID ' + $data.Vid + ').') }
+                $message = 'Windows PnP metadata read (name, VID/PID, USB serial, driver). Model/firmware over MTP or AT commands is not implemented.'
                 $state = 'Partial'
             }
             {$_ -in @('download','reboot')} {
@@ -41,13 +40,8 @@ function Invoke-SamsungMtpAdbButton {
                 $info = @(Invoke-TabletAdb -PlatformTools $PlatformTools -Serial $Serial -Operation ReadInfo)
                 $manufacturer = ($info | Where-Object Property -eq 'ro.product.manufacturer').Value
                 if ($manufacturer -ne 'samsung') { throw 'Selected authorized device is not identified as Samsung.' }
-                if ($Id -eq 'reboot') {
-                    $data = Invoke-TabletAdb -PlatformTools $PlatformTools -Serial $Serial -Operation Reboot
-                } else {
-                    $adb = (Resolve-Path -LiteralPath (Join-Path $PlatformTools 'adb.exe') -ErrorAction Stop).Path
-                    $data = & $adb -s $Serial reboot download 2>&1
-                    if ($LASTEXITCODE -ne 0) { throw ('Download mode request failed: ' + ($data -join ' ')) }
-                }
+                $target = if ($Id -eq 'reboot') { 'system' } else { 'download' }
+                $data = Invoke-TabletAdb -PlatformTools $PlatformTools -Serial $Serial -Operation Reboot -RebootTarget $target
                 $message = 'Request accepted by ADB; destination mode has not been verified.'
                 $state = 'Requested'
             }

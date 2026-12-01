@@ -34,7 +34,15 @@ Contents: `heimdall.exe` (CLI), `heimdall-frontend.exe` (GUI), `libusb-1.0.dll`,
 
 **edl** (bkerler) is an open-source Python-based EDL client. Contains 75 files including Qualcomm 9008 USB drivers for Windows (`Drivers/Windows/`). Requires Python 3.8+ and dependencies listed in its `requirements.txt`.
 
-## 4. MediaTek flashing engine
+## 4. Unisoc/SPD flashing engine
+
+| File | Bytes | SHA-256 | Source | License |
+|---|---:|---|---|---|
+| SPDResearchToolR24.0.0003.7z | 2893498 | `368b58e8f9a0f0b890d01d8045b68e066d13d4abc02f66d33bf861015ab9442a` | Spreadtrum/Unisoc official | Unisoc proprietary |
+
+SPD Research Tool R24.0.0003 (ResearchDownload). Contains `ResearchDownload.exe` (GUI), `CmdDloader.exe` (CLI), and supporting DLLs. Used for flashing Unisoc/Spreadtrum chipset devices (e.g. SM-T509 with Unisoc T618). Requires SPD USB drivers (included separately above).
+
+## 5. MediaTek flashing engine
 
 | File | Bytes | SHA-256 | Source | License |
 |---|---:|---|---|---|
@@ -42,7 +50,7 @@ Contents: `heimdall.exe` (CLI), `heimdall-frontend.exe` (GUI), `libusb-1.0.dll`,
 
 SP Flash Tool V6.2404 for Windows. Contains `flash_tool.exe`, Qt5 DLLs, and supporting libraries (24 files total). Requires MediaTek USB VCOM drivers (included separately above).
 
-## 5. Firmware decompression tools
+## 6. Firmware decompression tools
 
 | File | Bytes | SHA-256 | Source | License |
 |---|---:|---|---|---|

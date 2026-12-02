@@ -1,4 +1,4 @@
-# USB Driver Installer module
+﻿# USB Driver Installer module
 # Installs Samsung, Qualcomm, MediaTek, and SPD USB drivers from engines folder.
 # Windows PowerShell 5.1 — requires Administrator privileges for driver installation.
 

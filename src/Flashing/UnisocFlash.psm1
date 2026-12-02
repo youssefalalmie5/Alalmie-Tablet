@@ -1,4 +1,4 @@
-# Unisoc/SPD flashing via ResearchDownload (CmdDloader)
+﻿# Unisoc/SPD flashing via ResearchDownload (CmdDloader)
 # Supports: SM-T509 (Unisoc T618 / UMS512)
 # Firmware format: Unisoc PAC file
 # Windows PowerShell 5.1 — not tested on real devices yet.

@@ -1,4 +1,4 @@
-# Samsung MTP / ADB button actions for العالمي تابلت
+﻿# Samsung MTP / ADB button actions for العالمي تابلت
 # All 9 buttons implemented. Windows PowerShell 5.1; not tested on real devices yet.
 Import-Module (Join-Path $PSScriptRoot '../Connectivity/TabletConnectivity.psm1') -ErrorAction Stop
 

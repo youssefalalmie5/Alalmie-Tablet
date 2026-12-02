@@ -1,4 +1,4 @@
-# Samsung Download Mode flashing via Heimdall
+﻿# Samsung Download Mode flashing via Heimdall
 # Supports: SM-T505 (Snapdragon 662), SM-X216 (Snapdragon 695)
 # Firmware format: Samsung tar.md5 (BL, AP, CP, CSC/HOME_CSC)
 # Windows PowerShell 5.1 — not tested on real devices yet.

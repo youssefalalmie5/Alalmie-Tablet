@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     العالمي تابلت — Alalmie Tablet Maintenance Tool GUI
 .DESCRIPTION
@@ -910,7 +910,7 @@ function Confirm-ModelMatch {
         }
         return $true
     } catch {
-        Write-Console 'Model validation error: ' + $_.Exception.Message 'WARN' '#F59E0B'
+        Write-Console ('Model validation error: ' + $_.Exception.Message) 'WARN' '#F59E0B'
         return $true  # Don't block on validation failure
     }
 }
@@ -1044,10 +1044,10 @@ function Show-InputDialog {
 $allPages = @('pageMtpAdb', 'pageT505', 'pageT509', 'pageX216', 'pageFixDriver')
 $navButtons = @('navMtpAdb', 'navT505', 'navT509', 'navX216', 'navFixDriver')
 $pageInfo = @{
-    'pageMtpAdb'    = @{ Title = "Samsung  `u{00B7}  MTP / ADB"; Sub = "Read info  `u{00B7}  Repair serial  `u{00B7}  MDM"; Chipset = [char]0x2014;  Nav = 'navMtpAdb' }
-    'pageT505'      = @{ Title = 'T505  (SM-T505)';              Sub = "Snapdragon 662  `u{00B7}  EDL / Download";       Chipset = 'Qualcomm'; Nav = 'navT505' }
-    'pageT509'      = @{ Title = 'T509  (SM-T509)';              Sub = "Unisoc T618  `u{00B7}  BROM / SPD";              Chipset = 'Unisoc';   Nav = 'navT509' }
-    'pageX216'      = @{ Title = 'X216  (SM-X216)';              Sub = "Snapdragon 695  `u{00B7}  EDL / Download";       Chipset = 'Qualcomm'; Nav = 'navX216' }
+    'pageMtpAdb'    = @{ Title = ('Samsung  ' + [char]0xB7 + '  MTP / ADB'); Sub = ('Read info  ' + [char]0xB7 + '  Repair serial  ' + [char]0xB7 + '  MDM'); Chipset = [char]0x2014;  Nav = 'navMtpAdb' }
+    'pageT505'      = @{ Title = 'T505  (SM-T505)';              Sub = ('Snapdragon 662  ' + [char]0xB7 + '  EDL / Download');       Chipset = 'Qualcomm'; Nav = 'navT505' }
+    'pageT509'      = @{ Title = 'T509  (SM-T509)';              Sub = ('Unisoc T618  ' + [char]0xB7 + '  BROM / SPD');              Chipset = 'Unisoc';   Nav = 'navT509' }
+    'pageX216'      = @{ Title = 'X216  (SM-X216)';              Sub = ('Snapdragon 695  ' + [char]0xB7 + '  EDL / Download');       Chipset = 'Qualcomm'; Nav = 'navX216' }
     'pageFixDriver' = @{ Title = 'Fix Driver';                    Sub = 'USB driver installation';                        Chipset = [char]0x2014;  Nav = 'navFixDriver' }
 }
 
@@ -1180,7 +1180,7 @@ function Invoke-ReadInfoMtp {
                 Write-Console 'Enable USB Debugging in Developer Options for full info.'
             }
         } catch {
-            Write-Console 'ADB not available: ' + $_.Exception.Message 'WARN' '#F59E0B'
+            Write-Console ('ADB not available: ' + $_.Exception.Message) 'WARN' '#F59E0B'
         }
 
         Set-Completed $true

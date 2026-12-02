@@ -1,4 +1,4 @@
-# Qualcomm EDL 9008 emergency flashing via bkerler/edl
+﻿# Qualcomm EDL 9008 emergency flashing via bkerler/edl
 # Supports: SM-T505 (Snapdragon 662), SM-X216 (Snapdragon 695)
 # Emergency recovery when device is bricked / won't enter Download Mode.
 # Windows PowerShell 5.1 — not tested on real devices yet.

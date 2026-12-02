@@ -1,4 +1,4 @@
-# Windows connectivity source module; not tested on real devices yet.
+﻿# Windows connectivity source module; not tested on real devices yet.
 # Requires Windows PowerShell 5.1 and an explicitly extracted official platform-tools folder.
 
 # ---------------------------------------------------------------- helpers (private)

@@ -284,10 +284,14 @@ function Start-QualcommEdlFlash {
             Finished = Get-Date
         }
     } catch {
+        $msg = $_.Exception.Message
+        $st = if ($msg -eq 'Operation cancelled by user.') { 'Cancelled' }
+              elseif ($msg -match 'timed out after') { 'Timeout' }
+              else { 'Failed' }
         [pscustomobject]@{
-            State    = 'Failed'
+            State    = $st
             Model    = $Model
-            Message  = $_.Exception.Message
+            Message  = $msg
             Started  = $started
             Finished = Get-Date
         }
@@ -425,10 +429,14 @@ function Start-QualcommEdlFormatFrpMdm {
             Finished   = Get-Date
         }
     } catch {
+        $msg = $_.Exception.Message
+        $st = if ($msg -eq 'Operation cancelled by user.') { 'Cancelled' }
+              elseif ($msg -match 'timed out after') { 'Timeout' }
+              else { 'Failed' }
         [pscustomobject]@{
-            State   = 'Failed'
+            State   = $st
             Model   = $Model
-            Message = $_.Exception.Message
+            Message = $msg
             Started = $started
             Finished = Get-Date
         }

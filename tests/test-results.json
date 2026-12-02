@@ -1,0 +1,32 @@
+{
+  "RunDate": "2026-12-02 08:15:00",
+  "Platform": "Linux (validation only — full tests require Windows PowerShell 5.1)",
+  "MockProcessValidation": {
+    "success_mode": "PASS — exits 0 with correct message",
+    "fail_mode": "PASS — exits 1 with stderr error",
+    "crash_mode": "PASS — exits 99 immediately",
+    "timeout_mode": "PASS — runs indefinitely, killed by external signal",
+    "large_stdout": "PASS — produces 2MB+ output correctly",
+    "large_stderr": "PASS — produces 2MB+ output correctly"
+  },
+  "CodeValidation": {
+    "QualcommFlash_state_handling": "PASS — Completed/Failed/Cancelled/Timeout states in Start-QualcommEdlFlash and Start-QualcommEdlFormatFrpMdm",
+    "SamsungFlash_state_handling": "PASS — Completed/Failed/Cancelled/Timeout states in Start-SamsungFlash and Start-SamsungFormatFromDownload",
+    "UnisocFlash_state_handling": "PASS — Completed/Failed/Cancelled/Timeout states in Start-UnisocFlash and Start-UnisocBromFormatFrpMdm",
+    "GUI_Invoke-BackgroundOperation": "PASS — catch block distinguishes Cancelled/Timeout/Failed",
+    "GUI_Set-Completed": "PASS — backward compatible (bool) + new state-based (Completed/Failed/Cancelled/Timeout)",
+    "GUI_STOP_button": "PASS — sets CancelRequested, kills process, does NOT reset operationRunning (waits for catch+finally)",
+    "GUI_btnStop_guard": "PASS — ignores clicks when no operation running",
+    "GUI_finally_cleanup": "PASS — always clears operationRunning, RunningProcess, CancelRequested, disables STOP button",
+    "Async_ReadToEnd": "PASS — all 3 modules use ReadToEndAsync() with polling loop",
+    "EngineState_consistency": "PASS — all 3 modules pass -EngineState through entire call chain",
+    "Exception_messages": "PASS — 'Operation cancelled by user.' and 'timed out after Ns:' are distinct and consistent"
+  },
+  "NotTestedOnDevice": [
+    "WPF UI rendering of Cancelled/Timeout states",
+    "Real device flashing operations",
+    "Window close during operation",
+    "Actual button mashing with WPF event loop"
+  ],
+  "Notes": "Full test suite (Test-EngineOperations.ps1) with 18 test cases requires Windows PowerShell 5.1 + Python 3. Tests cover: success, failure, crash, timeout, cancel via EngineState, large stdout (2MB), large stderr (2MB), large both, process tracking, backward compatibility, cleanup after fail/timeout/cancel, sequential operations after each state, state distinction, and concurrent operation guard."
+}

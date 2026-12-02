@@ -35,7 +35,25 @@ All buttons across all pages are now connected to real engine calls. No fake/har
 - **Concurrent operation guard** (`Invoke-BackgroundOperation`): prevents parallel ops
 - **UI event pumping** (`Update-UIEvents`): prevents WPF freeze during long ops
 - **Cancel checking** (`Assert-NotCancelled`): checks between steps, kills processes
-- **STOP button**: kills `$script:runningProcess`, resets operation state
+- **STOP button**: kills running process via shared `$script:engineState` hashtable, sets CANCELLING state, waits for catch+finally cleanup
+- **Operation state distinction** (`Set-Completed`): Completed / Failed / Cancelled / Timeout — each with distinct color and label
+- **Shared hashtable** (`$script:engineState`): solves `$script:` scope isolation between GUI (.ps1) and flash modules (.psm1)
+- **Async output reading** (`ReadToEndAsync`): prevents deadlock on large stdout/stderr
+
+### Test suite (added 2026-12-02)
+`tests/Test-EngineOperations.ps1` — 18 test cases using `tests/mock_process.py`:
+- Process success, failure, crash (exit 0/1/99)
+- Timeout detection and kill
+- Cancel via EngineState.CancelRequested
+- Large stdout/stderr (2 MB each) without deadlock
+- Process tracking (RunningProcess set/cleared)
+- Backward compatibility (no EngineState)
+- Resource cleanup after failure, timeout, cancel
+- Sequential operations after each state transition
+- State message distinction (Cancelled vs Timeout vs Failed)
+- Concurrent operation guard logic
+
+Requires: Windows PowerShell 5.1 + Python 3.
 
 ### Status: all operations need testing on real devices
 No function is marked "100% working" — all need verification on target hardware (SM-T505, SM-T509, SM-X216) per CLAUDE.md rule 4.

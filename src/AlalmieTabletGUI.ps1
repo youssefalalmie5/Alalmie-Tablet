@@ -786,7 +786,7 @@ function Invoke-BackgroundOperation {
     $script:engineState.CancelRequested = $false
     $script:engineState.RunningProcess = $null
 
-    # Disable all action buttons during operation
+    # Enable STOP button during operation
     $c['btnStop'].IsEnabled = $true
 
     # For PS 5.1 + WPF, background threading with UI updates is complex.
@@ -796,13 +796,24 @@ function Invoke-BackgroundOperation {
     try {
         & $Operation
     } catch {
-        Write-Console $_.Exception.Message 'FAIL' '#EF4444'
-        Set-Completed $false
+        $msg = $_.Exception.Message
+        # Distinguish operation states: Cancelled, Timeout, Failed
+        if ($msg -eq 'Operation cancelled by user.' -or $script:cancelRequested) {
+            Write-Console 'Operation cancelled by user.' 'WARN' '#F59E0B'
+            Set-Completed -State 'Cancelled'
+        } elseif ($msg -match 'timed out after') {
+            Write-Console $msg 'FAIL' '#EF4444'
+            Set-Completed -State 'Timeout'
+        } else {
+            Write-Console $msg 'FAIL' '#EF4444'
+            Set-Completed -State 'Failed'
+        }
     } finally {
         $script:operationRunning = $false
         $script:runningProcess = $null
         $script:engineState.RunningProcess = $null
         $script:engineState.CancelRequested = $false
+        $c['btnStop'].IsEnabled = $false
     }
 }
 
@@ -927,21 +938,50 @@ function Get-ElapsedTime {
 }
 
 function Set-Completed {
-    param([bool]$Success = $true)
+    param(
+        [bool]$Success,
+        [ValidateSet('Completed','Failed','Cancelled','Timeout')]
+        [string]$State
+    )
+    # Support both legacy bool call and new state-based call
+    if ($State) {
+        # State-based call (new)
+    } elseif ($PSBoundParameters.ContainsKey('Success')) {
+        $State = if ($Success) { 'Completed' } else { 'Failed' }
+    } else {
+        $State = 'Completed'
+    }
+
     $elapsed = Get-ElapsedTime
     $bc = New-Object System.Windows.Media.BrushConverter
     $c['completionBar'].Visibility = 'Visible'
-    if ($Success) {
-        $c['completionBar'].Background = $bc.ConvertFrom('#1A3A1A')
-        $c['lblCompletion'].Text = [char]0x2713 + " COMPLETED in $elapsed"
-        $c['lblCompletion'].Foreground = $bc.ConvertFrom('#22C55E')
-        $c['lblStatusState'].Text = 'COMPLETED'
-        $c['progressBar'].Value = 100
-    } else {
-        $c['completionBar'].Background = $bc.ConvertFrom('#3A1A1A')
-        $c['lblCompletion'].Text = [char]0x2717 + " FAILED in $elapsed"
-        $c['lblCompletion'].Foreground = $bc.ConvertFrom('#EF4444')
-        $c['lblStatusState'].Text = 'FAILED'
+
+    switch ($State) {
+        'Completed' {
+            $c['completionBar'].Background = $bc.ConvertFrom('#1A3A1A')
+            $c['lblCompletion'].Text = [char]0x2713 + " COMPLETED in $elapsed"
+            $c['lblCompletion'].Foreground = $bc.ConvertFrom('#22C55E')
+            $c['lblStatusState'].Text = 'COMPLETED'
+            $c['progressBar'].Value = 100
+        }
+        'Failed' {
+            $c['completionBar'].Background = $bc.ConvertFrom('#3A1A1A')
+            $c['lblCompletion'].Text = [char]0x2717 + " FAILED in $elapsed"
+            $c['lblCompletion'].Foreground = $bc.ConvertFrom('#EF4444')
+            $c['lblStatusState'].Text = 'FAILED'
+        }
+        'Cancelled' {
+            $c['completionBar'].Background = $bc.ConvertFrom('#3A2A1A')
+            $c['lblCompletion'].Text = [char]0x26A0 + " CANCELLED in $elapsed"
+            $c['lblCompletion'].Foreground = $bc.ConvertFrom('#F59E0B')
+            $c['lblStatusState'].Text = 'CANCELLED'
+        }
+        'Timeout' {
+            $c['completionBar'].Background = $bc.ConvertFrom('#3A2A1A')
+            $c['lblCompletion'].Text = [char]0x23F1 + " TIMEOUT after $elapsed"
+            $c['lblCompletion'].Foreground = $bc.ConvertFrom('#F97316')
+            $c['lblStatusState'].Text = 'TIMEOUT'
+        }
     }
 }
 
@@ -1764,6 +1804,7 @@ $c['btnDrvCheck'].Add_Click({
 
 # ---------------------------------------------------------------- Stop button
 $c['btnStop'].Add_Click({
+    if (-not $script:operationRunning) { return }  # Ignore if no operation running
     $script:cancelRequested = $true
     # Signal cancellation to flash modules via shared hashtable
     $script:engineState.CancelRequested = $true
@@ -1775,14 +1816,16 @@ $c['btnStop'].Add_Click({
             $proc.Kill()
             Write-Console 'External process terminated' 'WARN' '#F59E0B'
         } catch {
-            Write-Console 'Could not terminate process: ' + $_.Exception.Message 'WARN' '#F59E0B'
+            Write-Console ('Could not terminate process: ' + $_.Exception.Message) 'WARN' '#F59E0B'
         }
     }
     $script:engineState.RunningProcess = $null
     $script:runningProcess = $null
     Write-Console 'Stop requested by user' 'WARN' '#F59E0B'
-    Set-Status 'Stopped' 'STOPPED' 0
-    $script:operationRunning = $false
+    Set-Status 'Cancelling...' 'CANCELLING'
+    # Note: operationRunning is NOT set to $false here — the operation's
+    # catch block handles state transition to 'Cancelled' and finally block clears it.
+    # This prevents starting a new operation before the current one's cleanup finishes.
 })
 
 # ---------------------------------------------------------------- System Info

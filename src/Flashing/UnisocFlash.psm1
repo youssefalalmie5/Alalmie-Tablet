@@ -287,10 +287,14 @@ function Start-UnisocFlash {
             }
         }
     } catch {
+        $msg = $_.Exception.Message
+        $st = if ($msg -eq 'Operation cancelled by user.') { 'Cancelled' }
+              elseif ($msg -match 'timed out after') { 'Timeout' }
+              else { 'Failed' }
         [pscustomobject]@{
-            State   = 'Failed'
+            State   = $st
             Model   = 'SM-T509'
-            Message = $_.Exception.Message
+            Message = $msg
             Started = $started
             Finished = Get-Date
         }
@@ -413,10 +417,14 @@ function Start-UnisocBromFormatFrpMdm {
             Finished   = Get-Date
         }
     } catch {
+        $msg = $_.Exception.Message
+        $st = if ($msg -eq 'Operation cancelled by user.') { 'Cancelled' }
+              elseif ($msg -match 'timed out after') { 'Timeout' }
+              else { 'Failed' }
         [pscustomobject]@{
-            State   = 'Failed'
+            State   = $st
             Model   = 'SM-T509'
-            Message = $_.Exception.Message
+            Message = $msg
             Started = $started
             Finished = Get-Date
         }

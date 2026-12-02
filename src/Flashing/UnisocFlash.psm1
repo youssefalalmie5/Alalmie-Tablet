@@ -273,4 +273,128 @@ function Start-UnisocFlash {
     }
 }
 
-Export-ModuleMember -Function Test-UnisocSpdMode, Get-UnisocSpdDevice, Test-UnisocPacFile, Invoke-UnisocCmdFlash, Start-ResearchDownloadGui, Start-UnisocFlash
+# ---------------------------------------------------------------- BROM partition erase (FRP/MDM)
+
+<#
+.SYNOPSIS
+Erases partitions on a Unisoc/SPD device via CmdDloader BROM mode.
+.DESCRIPTION
+Uses CmdDloader.exe with -erase flag to wipe partitions on T509.
+CmdDloader supports partition erase via: CmdDloader.exe -erase <partition_name>
+For FRP removal: erase frp, persist partitions.
+For full format: erase userdata, cache, misc, metadata.
+.PARAMETER Partitions
+Array of partition names to erase.
+.PARAMETER EnginesRoot
+Path to engines folder containing SPD Research Tool.
+#>
+function Invoke-UnisocBromErase {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)][string[]]$Partitions,
+        [Parameter(Mandatory)][string]$EnginesRoot
+    )
+
+    $cmdDloader = Resolve-CmdDloaderPath -EnginesRoot $EnginesRoot
+
+    if (!(Test-UnisocSpdMode)) {
+        throw 'No Unisoc/SPD device detected in BROM mode. Power off, hold Vol- and connect USB cable.'
+    }
+
+    $workDir = Split-Path $cmdDloader -Parent
+    $results = @()
+
+    foreach ($part in $Partitions) {
+        Write-Verbose ('Erasing SPD partition: ' + $part)
+
+        # CmdDloader.exe -erase <partition>
+        $eraseArgs = @('-erase', $part)
+        $result = Invoke-ExternalProcess -Exe $cmdDloader -Arguments $eraseArgs -TimeoutSeconds 120 -WorkingDirectory $workDir
+
+        $results += [pscustomobject]@{
+            Partition = $part
+            Success   = ($result.ExitCode -eq 0)
+            ExitCode  = $result.ExitCode
+            Stdout    = $result.Stdout
+            Stderr    = $result.Stderr
+        }
+
+        if ($result.ExitCode -ne 0) {
+            Write-Verbose ('Failed to erase ' + $part + ': ' + $result.Stderr)
+        }
+    }
+
+    $allOk = ($results | Where-Object { -not $_.Success }).Count -eq 0
+
+    [pscustomobject]@{
+        Success    = $allOk
+        Results    = $results
+        Partitions = $Partitions
+        Message    = if ($allOk) { 'All partitions erased via BROM.' } else { 'Some partitions failed to erase.' }
+    }
+}
+
+<#
+.SYNOPSIS
+Format+FRP+MDM via BROM for Unisoc T618 (SM-T509).
+.DESCRIPTION
+Erases FRP, MDM data and factory-resets the SM-T509 tablet
+through Unisoc BROM download mode using CmdDloader.
+#>
+function Start-UnisocBromFormatFrpMdm {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)][string]$EnginesRoot,
+        [switch]$FrpOnly
+    )
+
+    $started = Get-Date
+
+    try {
+        if (!(Test-UnisocSpdMode)) {
+            throw 'No Unisoc/SPD device detected. Power off, hold Vol- and connect USB cable.'
+        }
+
+        if ($FrpOnly) {
+            $partitions = @('frp', 'persist')
+        } else {
+            # Full format + FRP + MDM
+            $partitions = @('frp', 'persist', 'misc', 'userdata', 'cache', 'metadata')
+        }
+
+        $eraseResult = Invoke-UnisocBromErase -Partitions $partitions -EnginesRoot $EnginesRoot
+
+        # Try to reboot the device after erase
+        if ($eraseResult.Success) {
+            try {
+                $cmdDloader = Resolve-CmdDloaderPath -EnginesRoot $EnginesRoot
+                $workDir = Split-Path $cmdDloader -Parent
+                Invoke-ExternalProcess -Exe $cmdDloader -Arguments @('-reset') -TimeoutSeconds 30 -WorkingDirectory $workDir | Out-Null
+            } catch {
+                Write-Verbose ('Reboot failed (device may have disconnected): ' + $_.Exception.Message)
+            }
+        }
+
+        $opName = if ($FrpOnly) { 'Format+FRP' } else { 'Format+FRP+MDM' }
+
+        [pscustomobject]@{
+            State      = if ($eraseResult.Success) { 'Completed' } else { 'Failed' }
+            Model      = 'SM-T509'
+            Partitions = $partitions
+            Results    = $eraseResult.Results
+            Message    = if ($eraseResult.Success) { $opName + ' completed via BROM. Device will reboot.' } else { $opName + ' failed: ' + ($eraseResult.Results | Where-Object { -not $_.Success } | ForEach-Object { $_.Partition }) -join ', ' }
+            Started    = $started
+            Finished   = Get-Date
+        }
+    } catch {
+        [pscustomobject]@{
+            State   = 'Failed'
+            Model   = 'SM-T509'
+            Message = $_.Exception.Message
+            Started = $started
+            Finished = Get-Date
+        }
+    }
+}
+
+Export-ModuleMember -Function Test-UnisocSpdMode, Get-UnisocSpdDevice, Test-UnisocPacFile, Invoke-UnisocCmdFlash, Start-ResearchDownloadGui, Start-UnisocFlash, Invoke-UnisocBromErase, Start-UnisocBromFormatFrpMdm

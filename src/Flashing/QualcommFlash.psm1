@@ -270,4 +270,143 @@ function Start-QualcommEdlFlash {
     }
 }
 
-Export-ModuleMember -Function Test-QualcommEdlMode, Get-QualcommEdlPort, Find-QualcommFirehose, Invoke-QualcommEdlFlash, Start-QualcommEdlFlash
+# ---------------------------------------------------------------- EDL partition erase (FRP/MDM)
+
+<#
+.SYNOPSIS
+Erases specific partitions via EDL 9008 using bkerler/edl tool.
+.DESCRIPTION
+Uses edl.py to erase partitions in Qualcomm Emergency Download mode.
+Supports erasing FRP, persist, misc, userdata for factory reset and FRP removal.
+The edl tool's 'e' command erases a named partition from the eMMC/UFS.
+.PARAMETER Partitions
+Array of partition names to erase (e.g. 'frp', 'persist', 'userdata').
+.PARAMETER EnginesRoot
+Path to engines folder containing edl tool.
+.PARAMETER FirehosePath
+Path to the firehose programmer .mbn file. If not provided, searches in EnginesRoot.
+.PARAMETER Model
+Target model for firehose selection.
+#>
+function Invoke-QualcommEdlErase {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)][string[]]$Partitions,
+        [Parameter(Mandatory)][string]$EnginesRoot,
+        [string]$FirehosePath,
+        [string]$Model
+    )
+
+    $edlPy  = Resolve-EdlToolPath -EnginesRoot $EnginesRoot
+    $python = Resolve-PythonPath
+    $edlDir = Split-Path $edlPy -Parent
+
+    if (!(Test-QualcommEdlMode)) {
+        throw 'No Qualcomm EDL 9008 device detected. Connect the tablet in EDL mode.'
+    }
+
+    # Find firehose if not provided
+    if (!$FirehosePath -or !(Test-Path -LiteralPath $FirehosePath -PathType Leaf)) {
+        $searchDir = Join-Path $EnginesRoot 'edl'
+        $FirehosePath = Find-QualcommFirehose -SearchDir $searchDir -Model $Model
+    }
+
+    $results = @()
+    foreach ($part in $Partitions) {
+        Write-Verbose ('Erasing EDL partition: ' + $part)
+
+        # edl.py e <partition> --loader <firehose> --memory emmc
+        $eraseArgs = @(
+            $edlPy,
+            'e', $part,
+            '--loader', $FirehosePath,
+            '--memory', 'emmc'
+        )
+
+        $result = Invoke-ExternalProcess -Exe $python -Arguments $eraseArgs -TimeoutSeconds 120 -WorkingDirectory $edlDir
+
+        $results += [pscustomobject]@{
+            Partition = $part
+            Success   = ($result.ExitCode -eq 0)
+            ExitCode  = $result.ExitCode
+            Stdout    = $result.Stdout
+            Stderr    = $result.Stderr
+        }
+
+        if ($result.ExitCode -ne 0) {
+            Write-Verbose ('Failed to erase ' + $part + ': ' + $result.Stderr)
+        }
+    }
+
+    $allOk = ($results | Where-Object { -not $_.Success }).Count -eq 0
+
+    [pscustomobject]@{
+        Success    = $allOk
+        Results    = $results
+        Partitions = $Partitions
+        Message    = if ($allOk) { 'All partitions erased via EDL.' } else { 'Some partitions failed to erase.' }
+    }
+}
+
+<#
+.SYNOPSIS
+Performs Format+FRP+MDM via EDL 9008 for Qualcomm Samsung tablets.
+.DESCRIPTION
+Erases FRP lock, MDM policy data, and factory-resets a Samsung tablet
+via Qualcomm Emergency Download (EDL 9008) mode.
+Partitions erased: frp, persist, misc, userdata, cache, metadata.
+#>
+function Start-QualcommEdlFormatFrpMdm {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)][string]$EnginesRoot,
+        [Parameter(Mandatory)][ValidateSet('SM-T505','SM-X216')][string]$Model,
+        [string]$FirehosePath
+    )
+
+    $started = Get-Date
+
+    try {
+        if (!(Test-QualcommEdlMode)) {
+            throw 'No Qualcomm EDL 9008 device detected. Hold Vol+/Vol- and connect USB cable.'
+        }
+
+        # FRP + MDM + factory reset partitions
+        $partitions = @('frp', 'persist', 'misc', 'userdata', 'cache', 'metadata')
+
+        $eraseResult = Invoke-QualcommEdlErase -Partitions $partitions -EnginesRoot $EnginesRoot -FirehosePath $FirehosePath -Model $Model
+
+        # Reboot device after erase — edl.py reset command
+        if ($eraseResult.Success) {
+            $edlPy  = Resolve-EdlToolPath -EnginesRoot $EnginesRoot
+            $python = Resolve-PythonPath
+            $edlDir = Split-Path $edlPy -Parent
+            $rebootArgs = @($edlPy, 'reset', '--memory', 'emmc')
+            try {
+                Invoke-ExternalProcess -Exe $python -Arguments $rebootArgs -TimeoutSeconds 30 -WorkingDirectory $edlDir | Out-Null
+            } catch {
+                Write-Verbose ('Reboot command failed (device may have already disconnected): ' + $_.Exception.Message)
+            }
+        }
+
+        [pscustomobject]@{
+            State      = if ($eraseResult.Success) { 'Completed' } else { 'Failed' }
+            Model      = $Model
+            Partitions = $partitions
+            Results    = $eraseResult.Results
+            Message    = if ($eraseResult.Success) { 'Format+FRP+MDM completed via EDL. Device will reboot.' } else { 'Failed: ' + ($eraseResult.Results | Where-Object { -not $_.Success } | ForEach-Object { $_.Partition }) -join ', ' }
+            Started    = $started
+            Finished   = Get-Date
+        }
+    } catch {
+        [pscustomobject]@{
+            State   = 'Failed'
+            Model   = $Model
+            Message = $_.Exception.Message
+            Started = $started
+            Finished = Get-Date
+        }
+    }
+}
+
+Export-ModuleMember -Function Test-QualcommEdlMode, Get-QualcommEdlPort, Find-QualcommFirehose, Invoke-QualcommEdlFlash, Start-QualcommEdlFlash, Invoke-QualcommEdlErase, Start-QualcommEdlFormatFrpMdm

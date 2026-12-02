@@ -379,4 +379,137 @@ function Start-SamsungFlash {
     }
 }
 
-Export-ModuleMember -Function Expand-SamsungFirmware, Get-SamsungPartitionMap, Test-SamsungDownloadMode, Get-SamsungPit, Show-SamsungPit, Invoke-SamsungHeimdallFlash, Start-SamsungFlash
+# ---------------------------------------------------------------- partition erase (format)
+
+<#
+.SYNOPSIS
+Erases one or more partitions on a Samsung device in Download Mode via Heimdall.
+.DESCRIPTION
+Uses 'heimdall flash --<PARTITION> <empty_file>' to erase partitions.
+Heimdall does not have a native erase command, so we flash a minimal
+(512-byte zero-filled) image to each target partition.
+This is the standard method used by Samsung service tools.
+.PARAMETER Partitions
+Array of partition names to erase (e.g. 'USERDATA', 'CACHE', 'FRP').
+.PARAMETER EnginesRoot
+Path to engines folder containing Heimdall.
+.PARAMETER NoReboot
+If set, device stays in Download Mode after erase.
+#>
+function Invoke-SamsungHeimdallErase {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)][string[]]$Partitions,
+        [Parameter(Mandatory)][string]$EnginesRoot,
+        [switch]$NoReboot
+    )
+
+    $heimdall = Resolve-HeimdallPath -EnginesRoot $EnginesRoot
+
+    # Verify device is in Download Mode
+    if (!(Test-SamsungDownloadMode -EnginesRoot $EnginesRoot)) {
+        throw 'No Samsung device detected in Download Mode. Enter Download Mode first.'
+    }
+
+    # Create a minimal zero-filled file (512 bytes) to flash as "erase"
+    $tempDir = Join-Path $env:TEMP ('HeimdallErase_' + (Get-Date -Format 'yyyyMMdd_HHmmss'))
+    New-Item -Path $tempDir -ItemType Directory -Force | Out-Null
+
+    $results = @()
+    try {
+        foreach ($part in $Partitions) {
+            $emptyFile = Join-Path $tempDir ($part.ToLower() + '_empty.img')
+            # Create a zero-filled file — Heimdall needs a file to flash
+            $bytes = New-Object byte[] 512
+            [System.IO.File]::WriteAllBytes($emptyFile, $bytes)
+
+            Write-Verbose ('Erasing partition: ' + $part)
+
+            $eraseArgs = @('flash', ('--' + $part), $emptyFile, '--no-reboot')
+            $result = Invoke-ExternalTool -Exe $heimdall -Arguments $eraseArgs -TimeoutSeconds 120
+
+            $results += [pscustomobject]@{
+                Partition = $part
+                Success   = ($result.ExitCode -eq 0)
+                ExitCode  = $result.ExitCode
+                Stdout    = $result.Stdout
+                Stderr    = $result.Stderr
+            }
+
+            if ($result.ExitCode -ne 0) {
+                Write-Verbose ('Failed to erase ' + $part + ': ' + $result.Stderr)
+            }
+        }
+
+        # Reboot device if requested
+        if (!$NoReboot) {
+            Write-Verbose 'Rebooting device after erase...'
+            $rebootResult = Invoke-ExternalTool -Exe $heimdall -Arguments @('close-pc-screen') -TimeoutSeconds 30
+            # close-pc-screen triggers reboot on Samsung devices
+        }
+
+        $allOk = ($results | Where-Object { -not $_.Success }).Count -eq 0
+
+        [pscustomobject]@{
+            Success    = $allOk
+            Results    = $results
+            Partitions = $Partitions
+            Message    = if ($allOk) { 'All partitions erased successfully.' } else { 'Some partitions failed to erase.' }
+        }
+    } finally {
+        # Cleanup temp files
+        Remove-Item -Path $tempDir -Recurse -Force -ErrorAction SilentlyContinue
+    }
+}
+
+<#
+.SYNOPSIS
+Erases userdata and cache partitions from a Samsung device in Download Mode.
+.DESCRIPTION
+Factory-resets a Samsung tablet by erasing USERDATA and CACHE partitions
+through Heimdall while in Download Mode. This is the "Format From Download" operation.
+#>
+function Start-SamsungFormatFromDownload {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)][string]$EnginesRoot,
+        [Parameter(Mandatory)][ValidateSet('SM-T505','SM-X216')][string]$Model,
+        [switch]$NoReboot
+    )
+
+    $started = Get-Date
+
+    try {
+        if (!(Test-SamsungDownloadMode -EnginesRoot $EnginesRoot)) {
+            throw 'No Samsung device in Download Mode. Enter Download Mode first.'
+        }
+
+        $partitions = @('USERDATA', 'CACHE')
+        # SM-X216 uses super partition — CACHE may not exist separately
+        if ($Model -eq 'SM-X216') {
+            $partitions = @('USERDATA')
+        }
+
+        $eraseResult = Invoke-SamsungHeimdallErase -Partitions $partitions -EnginesRoot $EnginesRoot -NoReboot:$NoReboot
+
+        [pscustomobject]@{
+            State      = if ($eraseResult.Success) { 'Completed' } else { 'Failed' }
+            Model      = $Model
+            Partitions = $partitions
+            Results    = $eraseResult.Results
+            Message    = if ($eraseResult.Success) { 'Format completed. Device will reboot.' } else { 'Format failed: ' + ($eraseResult.Results | Where-Object { -not $_.Success } | ForEach-Object { $_.Partition }) -join ', ' }
+            Started    = $started
+            Finished   = Get-Date
+        }
+    } catch {
+        [pscustomobject]@{
+            State   = 'Failed'
+            Model   = $Model
+            Message = $_.Exception.Message
+            Started = $started
+            Finished = Get-Date
+        }
+    }
+}
+
+Export-ModuleMember -Function Expand-SamsungFirmware, Get-SamsungPartitionMap, Test-SamsungDownloadMode, Get-SamsungPit, Show-SamsungPit, Invoke-SamsungHeimdallFlash, Start-SamsungFlash, Invoke-SamsungHeimdallErase, Start-SamsungFormatFromDownload

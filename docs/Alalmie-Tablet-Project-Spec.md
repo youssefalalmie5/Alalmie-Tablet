@@ -19,18 +19,61 @@
 | Samsung Download | دعم الصيانة والتفليش الرسمي المتوافق | تحديد الموديلات والأدوات المصرح بها والتحقق من الحزم والتوقيعات |
 | MediaTek / Qualcomm / SPD | مكونات محتملة للتوافق مع أجهزة محددة | لم تثبت من المرجع؛ لا تضاف أقسام أو محركات قبل تأكيد الحاجة والمصدر المسموح |
 
-## مصفوفة الأزرار المبدئية (مواصفات مقترحة لا قائمة مستخرجة)
-| الزر | الوظيفة | الحالة / الاختبار المطلوب |
+## مصفوفة الأزرار (محدّثة 2026-12-02)
+
+### MTP / ADB
+| الزر | الوظيفة | المحرك | الحالة |
+|---|---|---|---|
+| Read Info MTP | قراءة بيانات الجهاز (USB + ADB getprop: موديل، أندرويد، IMEI، تخزين) | TabletConnectivity + ADB | منفّذ — يحتاج اختبار جهاز حقيقي |
+| Enter Download Mode | إدخال الجهاز في Download Mode عبر ADB reboot | ADB | منفّذ |
+| Reboot Device | إعادة تشغيل الجهاز | ADB | منفّذ |
+| Repair Serial | قراءة والتحقق من السيريال | ADB shell | منفّذ |
+| Change SN / Change CSC | تغيير السيريال أو CSC عبر ADB | ADB shell | منفّذ |
+| Remove MDM (ADB) | حذف حزم MDM من الجهاز | ADB pm uninstall | منفّذ |
+| Alliance Shield X QR | فتح رابط Alliance Shield X | ADB am start | منفّذ |
+| Enable ADB QR | تفعيل خيارات المطور و USB Debugging | ADB shell | منفّذ |
+
+### T505 (SM-T505) — Snapdragon 662
+| الزر | الوظيفة | المحرك | الحالة |
+|---|---|---|---|
+| Flash Dump EDL | تفليش firmware عبر EDL 9008 | bkerler/edl 3.52.1 + firehose | منفّذ — يحتاج اختبار |
+| Format From Download | مسح userdata/cache عبر Heimdall | Heimdall 1.4.0 erase | منفّذ — يحتاج اختبار |
+| Format+FRP+MDM EDL | مسح FRP + MDM + factory reset عبر EDL | bkerler/edl partition erase | منفّذ — يحتاج اختبار |
+
+### T509 (SM-T509) — Unisoc T618
+| الزر | الوظيفة | المحرك | الحالة |
+|---|---|---|---|
+| Convert To BROM MTP | تحويل الجهاز من MTP إلى BROM mode | ADB reboot bootloader | منفّذ — يحتاج اختبار |
+| Fix+Handshake BROM | التحقق من اتصال BROM/SPD | Test-UnisocSpdMode + Get-UnisocSpdDevice | منفّذ |
+| Format+FRP+MDM BROM | مسح FRP + MDM + factory reset عبر BROM | CmdDloader partition erase | منفّذ — يحتاج اختبار |
+| Format+FRP Only | مسح FRP فقط عبر BROM | CmdDloader erase (frp, persist) | منفّذ — يحتاج اختبار |
+| Flash Dump BROM | تفليش PAC firmware عبر SPD | CmdDloader -pac | منفّذ — يحتاج اختبار |
+
+### X216 (SM-X216) — Snapdragon 695
+| الزر | الوظيفة | المحرك | الحالة |
+|---|---|---|---|
+| Flash Dump EDL | تفليش firmware عبر EDL 9008 | bkerler/edl 3.52.1 + firehose | منفّذ — يحتاج اختبار |
+| Format From Download | مسح userdata عبر Heimdall | Heimdall 1.4.0 erase | منفّذ — يحتاج اختبار |
+| Format+FRP+MDM EDL | مسح FRP + MDM + factory reset عبر EDL | bkerler/edl partition erase | منفّذ — يحتاج اختبار |
+
+### Fix Driver
+| الزر | الوظيفة | الحالة |
 |---|---|---|
-| Detect Device | اكتشاف أجهزة التابلت المتصلة | غير منفذ؛ اختبار أجهزة متصلة وغير متصلة |
-| Read Device Info | قراءة بيانات الجهاز عبر ADB المصرح به | غير منفذ؛ اختبار جهاز مصرح به وغير مصرح به |
-| Scan USB / COM | عرض المنافذ وحالاتها | غير منفذ؛ اختبار Windows والتوصيل والفصل |
-| Reboot System | إعادة تشغيل جهاز مصرح به | غير منفذ؛ اختبار أمر الإعادة والعودة للاتصال |
-| Install USB Drivers | تثبيت تعريفات رسمية متوافقة | غير منفذ؛ اختبار التوقيع والصلاحيات |
-| Stop | إلغاء العمليات القابلة للإلغاء بأمان | غير منفذ؛ لا يوقف تفليشًا حساسًا بلا آلية آمنة |
-| Enter Download | الدخول للوضع الرسمي إن كان الجهاز يدعمه | مشروط بالموديل والصلاحيات والاختبار |
-| Factory Reset | ضبط المصنع للأجهزة المصرح بها بالطرق الرسمية | مشروط بالموديل والتأكيد على فقد البيانات |
-| Firmware Flash / Fix Softbrick | تثبيت نظام رسمي مطابق وإصلاح أعطال مدعومة | يحتاج تحديد الموديل والحزمة وطريقة رسمية واختبارًا فعليًا |
+| Samsung / Qualcomm 9008 / SPD / MediaTek VCOM / UsbDk | تثبيت تعريفات USB | منفّذ |
+| Install All for T505 / T509 / X216 | تثبيت كل تعريفات الموديل | منفّذ |
+| Check Installed Drivers | فحص التعريفات المثبتة | منفّذ |
+
+### أزرار النظام
+| الزر | الوظيفة | الحالة |
+|---|---|---|
+| STOP | إلغاء العملية الجارية وقتل الـ process الخارجي | منفّذ — يقتل العمليات الخارجية فعلياً |
+
+## ميزات الحماية (محدّثة 2026-12-02)
+- **التحقق من الموديل**: قبل أي عملية خطيرة (flash/format/erase)، يتم فحص الجهاز المتصل ومقارنته بالصفحة المفتوحة. تحذير واضح عند عدم التطابق.
+- **منع العمليات المتزامنة**: لا يمكن تشغيل عمليتين في نفس الوقت.
+- **تأكيد المستخدم**: كل عملية خطيرة تطلب تأكيد قبل البدء.
+- **UI Events Processing**: استدعاء `Update-UIEvents` بين الخطوات الثقيلة لمنع تجمد الواجهة.
+- **Assert-NotCancelled**: فحص الإلغاء بين كل خطوة في العمليات الطويلة.
 
 ## شروط الاعتماد
 - مطابقة أسماء الأزرار والتبويبات والموديلات وترتيبها مع صور الواجهة الأصلية قبل اعتمادها.

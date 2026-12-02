@@ -14,7 +14,31 @@ Storage and documentation only. No execution, build, release or deployment. No c
 - Qualcomm
 - Fix Driver
 
-Each section must retain its own distinct command list, order and layout after visual confirmation. Do not invent missing commands. Qualcomm and Fix Driver contents are not available in the supplied screenshots. No UI implementation requested in this commit.
+Each section must retain its own distinct command list, order and layout after visual confirmation. Do not invent missing commands. Qualcomm and Fix Driver contents are not available in the supplied screenshots.
+
+## Implementation status (updated 2026-12-02)
+
+All buttons across all pages are now connected to real engine calls. No fake/hardcoded success messages remain.
+
+### New flash module functions
+| Module | Function | Purpose |
+|---|---|---|
+| SamsungFlash | `Invoke-SamsungHeimdallErase` | Erase partitions via Heimdall zero-fill flash |
+| SamsungFlash | `Start-SamsungFormatFromDownload` | Factory reset (userdata/cache) via Download Mode |
+| QualcommFlash | `Invoke-QualcommEdlErase` | Erase partitions via edl.py |
+| QualcommFlash | `Start-QualcommEdlFormatFrpMdm` | Erase FRP+MDM+factory reset via EDL |
+| UnisocFlash | `Invoke-UnisocBromErase` | Erase partitions via CmdDloader |
+| UnisocFlash | `Start-UnisocBromFormatFrpMdm` | Erase FRP+MDM via BROM (supports -FrpOnly) |
+
+### GUI safety features
+- **Model validation** (`Confirm-ModelMatch`): ADB check before dangerous ops
+- **Concurrent operation guard** (`Invoke-BackgroundOperation`): prevents parallel ops
+- **UI event pumping** (`Update-UIEvents`): prevents WPF freeze during long ops
+- **Cancel checking** (`Assert-NotCancelled`): checks between steps, kills processes
+- **STOP button**: kills `$script:runningProcess`, resets operation state
+
+### Status: all operations need testing on real devices
+No function is marked "100% working" — all need verification on target hardware (SM-T505, SM-T509, SM-X216) per CLAUDE.md rule 4.
 
 ## Components to verify
 ADB, AdbWinApi.dll, AdbWinUsbApi.dll, MTP, libusb, UsbDk, libwinpthread-1.dll and chipset-specific components were mentioned in earlier inspection notes; this is not proof of extraction or usability. No binary engines are included in this commit. Use authorized official sources, verify versions, signatures, hashes, dependencies and redistribution conditions. No function is marked working until tested on an authorized compatible tablet. Document unsupported functions and blockers explicitly.

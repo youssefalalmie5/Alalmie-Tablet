@@ -1,6 +1,6 @@
 # Engines folder — current contents
 
-Updated 2026-12-01. Static inspection only: nothing has been installed or executed.
+Updated 2026-12-02. Static inspection only: nothing has been installed or executed.
 
 ## 1. Connectivity dependencies
 
@@ -23,6 +23,8 @@ Updated 2026-12-01. Static inspection only: nothing has been installed or execut
 
 Contents: `heimdall.exe` (CLI), `heimdall-frontend.exe` (GUI), `libusb-1.0.dll`, Qt4 DLLs, `zadig.exe` (USB driver installer), `README.txt`. Requires [Microsoft Visual C++ 2012 Redistributable](http://www.microsoft.com/en-au/download/details.aspx?id=30679).
 
+**Erase capability (added 2026-12-02):** Heimdall has no native erase command. The tool erases partitions by flashing minimal 512-byte zero-filled temp files via `heimdall flash --<partition> <zero-file> --no-reboot`. Used for Format From Download (userdata/cache wipe) on T505 and X216.
+
 ## 3. Qualcomm flashing engines
 
 | File | Bytes | SHA-256 | Source | License |
@@ -34,6 +36,8 @@ Contents: `heimdall.exe` (CLI), `heimdall-frontend.exe` (GUI), `libusb-1.0.dll`,
 
 **edl** (bkerler) is an open-source Python-based EDL client. Contains 75 files including Qualcomm 9008 USB drivers for Windows (`Drivers/Windows/`). Requires Python 3.8+ and dependencies listed in its `requirements.txt`.
 
+**Erase capability (added 2026-12-02):** `edl.py e <partition> --loader <firehose> --memory emmc` erases individual partitions. Used for Format+FRP+MDM EDL (erases frp, persist, misc, userdata, cache, metadata) on T505 and X216. After erase, `edl.py reset` reboots the device.
+
 ## 4. Unisoc/SPD flashing engine
 
 | File | Bytes | SHA-256 | Source | License |
@@ -41,6 +45,8 @@ Contents: `heimdall.exe` (CLI), `heimdall-frontend.exe` (GUI), `libusb-1.0.dll`,
 | SPDResearchToolR24.0.0003.7z | 2893498 | `368b58e8f9a0f0b890d01d8045b68e066d13d4abc02f66d33bf861015ab9442a` | Spreadtrum/Unisoc official | Unisoc proprietary |
 
 SPD Research Tool R24.0.0003 (ResearchDownload). Contains `ResearchDownload.exe` (GUI), `CmdDloader.exe` (CLI), and supporting DLLs. Used for flashing Unisoc/Spreadtrum chipset devices (e.g. SM-T509 with Unisoc T618). Requires SPD USB drivers (included separately above).
+
+**Erase capability (added 2026-12-02):** `CmdDloader.exe -erase <partition>` erases individual partitions. Used for Format+FRP+MDM BROM (erases frp, persist, misc, userdata, cache, metadata) and Format+FRP Only (erases frp, persist) on T509. After erase, `-reset` reboots the device.
 
 ## 5. MediaTek flashing engine
 

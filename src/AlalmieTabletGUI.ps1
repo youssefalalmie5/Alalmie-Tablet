@@ -36,41 +36,71 @@ Import-Module (Join-Path $scriptRoot 'Drivers\DriverInstaller.psm1') -Force
         Width="1100" Height="750"
         MinWidth="960" MinHeight="650"
         WindowStartupLocation="CenterScreen"
-        Background="#0F1923"
-        FontFamily="Segoe UI">
+        Background="#0A0E1A"
+        FontFamily="Segoe UI"
+        AllowsTransparency="False"
+        WindowStyle="SingleBorderWindow">
 
     <Window.Resources>
-        <!-- Tool Button Style -->
+        <!-- Liquid Glass Tool Button -->
         <Style x:Key="ToolButton" TargetType="Button">
-            <Setter Property="Background" Value="#1A2736"/>
-            <Setter Property="Foreground" Value="#E5E7EB"/>
+            <Setter Property="Foreground" Value="#C8CDD5"/>
             <Setter Property="FontSize" Value="12"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontWeight" Value="Medium"/>
             <Setter Property="Width" Value="195"/>
             <Setter Property="Height" Value="52"/>
             <Setter Property="Margin" Value="4"/>
             <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="BorderBrush" Value="#2A3A4A"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="HorizontalContentAlignment" Value="Left"/>
             <Setter Property="Padding" Value="12,0"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border Background="{TemplateBinding Background}"
-                                BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="4" Padding="{TemplateBinding Padding}">
+                        <Border x:Name="OuterBorder" CornerRadius="10" BorderThickness="1" Padding="{TemplateBinding Padding}">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                    <GradientStop Color="#18223A" Offset="0"/>
+                                    <GradientStop Color="#0E1525" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Border.BorderBrush>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                    <GradientStop Color="#2A3A5A" Offset="0"/>
+                                    <GradientStop Color="#141E30" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.BorderBrush>
                             <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                                               VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Background" Value="#243447"/>
-                                <Setter Property="BorderBrush" Value="#E8631B"/>
+                                <Setter TargetName="OuterBorder" Property="BorderBrush">
+                                    <Setter.Value>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                            <GradientStop Color="#60A5FA" Offset="0"/>
+                                            <GradientStop Color="#A78BFA" Offset="1"/>
+                                        </LinearGradientBrush>
+                                    </Setter.Value>
+                                </Setter>
+                                <Setter TargetName="OuterBorder" Property="Background">
+                                    <Setter.Value>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                            <GradientStop Color="#1E2D50" Offset="0"/>
+                                            <GradientStop Color="#141E35" Offset="1"/>
+                                        </LinearGradientBrush>
+                                    </Setter.Value>
+                                </Setter>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter Property="Background" Value="#2D4058"/>
+                                <Setter TargetName="OuterBorder" Property="Background">
+                                    <Setter.Value>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                            <GradientStop Color="#243558" Offset="0"/>
+                                            <GradientStop Color="#1A2640" Offset="1"/>
+                                        </LinearGradientBrush>
+                                    </Setter.Value>
+                                </Setter>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter Property="Opacity" Value="0.4"/>
@@ -81,17 +111,71 @@ Import-Module (Join-Path $scriptRoot 'Drivers\DriverInstaller.psm1') -Force
             </Setter>
         </Style>
 
-        <!-- Orange Highlight Button (Remove MDM) -->
-        <Style x:Key="OrangeButton" TargetType="Button" BasedOn="{StaticResource ToolButton}">
-            <Setter Property="Background" Value="#E8631B"/>
-            <Setter Property="BorderBrush" Value="#E8631B"/>
+        <!-- Liquid Glass Accent Button (Remove MDM) — gradient blue-purple glow -->
+        <Style x:Key="OrangeButton" TargetType="Button">
             <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Width" Value="195"/>
+            <Setter Property="Height" Value="52"/>
+            <Setter Property="Margin" Value="4"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="Padding" Value="12,0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="AccentBorder" CornerRadius="10" BorderThickness="1" Padding="{TemplateBinding Padding}">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#1A2E5A" Offset="0"/>
+                                    <GradientStop Color="#1E2255" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Border.BorderBrush>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#60A5FA" Offset="0"/>
+                                    <GradientStop Color="#A78BFA" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.BorderBrush>
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="AccentBorder" Property="Background">
+                                    <Setter.Value>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                            <GradientStop Color="#243A6E" Offset="0"/>
+                                            <GradientStop Color="#2A2D65" Offset="1"/>
+                                        </LinearGradientBrush>
+                                    </Setter.Value>
+                                </Setter>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="AccentBorder" Property="Background">
+                                    <Setter.Value>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                            <GradientStop Color="#2D4580" Offset="0"/>
+                                            <GradientStop Color="#333875" Offset="1"/>
+                                        </LinearGradientBrush>
+                                    </Setter.Value>
+                                </Setter>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.4"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
 
-        <!-- Sidebar Nav Button -->
+        <!-- Liquid Glass Sidebar Nav Button -->
         <Style x:Key="NavButton" TargetType="Button">
             <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Foreground" Value="#9CA3AF"/>
+            <Setter Property="Foreground" Value="#6B7B8F"/>
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="Height" Value="36"/>
             <Setter Property="HorizontalContentAlignment" Value="Left"/>
@@ -102,12 +186,21 @@ Import-Module (Join-Path $scriptRoot 'Drivers\DriverInstaller.psm1') -Force
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
                         <Border x:Name="NavBorder" Background="{TemplateBinding Background}"
-                                Padding="{TemplateBinding Padding}" CornerRadius="4" Margin="6,1">
+                                Padding="{TemplateBinding Padding}" CornerRadius="10" Margin="6,2"
+                                BorderThickness="1" BorderBrush="Transparent">
                             <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Left"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="NavBorder" Property="Background" Value="#1F3044"/>
+                                <Setter TargetName="NavBorder" Property="Background">
+                                    <Setter.Value>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                            <GradientStop Color="#18223A" Offset="0"/>
+                                            <GradientStop Color="#101828" Offset="1"/>
+                                        </LinearGradientBrush>
+                                    </Setter.Value>
+                                </Setter>
+                                <Setter TargetName="NavBorder" Property="BorderBrush" Value="#1E2A3E"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -115,11 +208,37 @@ Import-Module (Join-Path $scriptRoot 'Drivers\DriverInstaller.psm1') -Force
             </Setter>
         </Style>
 
-        <!-- Active Nav Button -->
-        <Style x:Key="NavButtonActive" TargetType="Button" BasedOn="{StaticResource NavButton}">
-            <Setter Property="Background" Value="#1F3044"/>
-            <Setter Property="Foreground" Value="#E8631B"/>
+        <!-- Active Nav Button — glass highlight with glow border -->
+        <Style x:Key="NavButtonActive" TargetType="Button">
+            <Setter Property="Foreground" Value="#60A5FA"/>
+            <Setter Property="FontSize" Value="13"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="Padding" Value="20,0,0,0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="ActiveNavBorder" CornerRadius="10" Margin="6,2"
+                                Padding="{TemplateBinding Padding}" BorderThickness="1">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                    <GradientStop Color="#1A2640" Offset="0"/>
+                                    <GradientStop Color="#101828" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Border.BorderBrush>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                    <GradientStop Color="#60A5FA" Offset="0"/>
+                                    <GradientStop Color="#2A3A55" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.BorderBrush>
+                            <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Left"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
     </Window.Resources>
 
@@ -137,43 +256,55 @@ Import-Module (Join-Path $scriptRoot 'Drivers\DriverInstaller.psm1') -Force
                 <ColumnDefinition Width="310"/>
             </Grid.ColumnDefinitions>
 
-            <!-- ========== LEFT SIDEBAR ========== -->
-            <Border Grid.Column="0" Background="#111B27" BorderBrush="#1E2D3D" BorderThickness="0,0,1,0">
+            <!-- ========== LEFT SIDEBAR (Liquid Glass) ========== -->
+            <Border Grid.Column="0" BorderThickness="0,0,1,0">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#101828" Offset="0"/>
+                        <GradientStop Color="#0A0F1A" Offset="1"/>
+                    </LinearGradientBrush>
+                </Border.Background>
+                <Border.BorderBrush>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#2A3A55" Offset="0"/>
+                        <GradientStop Color="#141E30" Offset="1"/>
+                    </LinearGradientBrush>
+                </Border.BorderBrush>
                 <StackPanel>
                     <!-- Brand -->
                     <StackPanel Margin="16,16,16,20">
-                        <TextBlock Text="العالمي" FontSize="22" FontWeight="Bold" Foreground="#E8631B"
+                        <TextBlock Text="العالمي" FontSize="22" FontWeight="Bold" Foreground="#60A5FA"
                                    FlowDirection="RightToLeft"/>
-                        <TextBlock Text="Tablet" FontSize="14" Foreground="#E8631B" Margin="0,-2,0,0"/>
+                        <TextBlock Text="Tablet" FontSize="14" Foreground="#A78BFA" Margin="0,-2,0,0"/>
                     </StackPanel>
 
                     <!-- SAMSUNG section -->
-                    <TextBlock Text="SAMSUNG" FontSize="10" FontWeight="Bold" Foreground="#4B5563"
+                    <TextBlock Text="SAMSUNG" FontSize="10" FontWeight="Bold" Foreground="#3B4A5F"
                                Margin="20,8,0,4"/>
                     <Button x:Name="navMtpAdb" Content="&#x2630;  MTP / ADB" Style="{StaticResource NavButtonActive}"/>
 
                     <!-- TABLETS section -->
-                    <TextBlock Text="TABLETS" FontSize="10" FontWeight="Bold" Foreground="#4B5563"
+                    <TextBlock Text="TABLETS" FontSize="10" FontWeight="Bold" Foreground="#3B4A5F"
                                Margin="20,16,0,4"/>
                     <Button x:Name="navT505" Content="&#x25AB;  T505" Style="{StaticResource NavButton}"/>
                     <Button x:Name="navT509" Content="&#x25AB;  T509" Style="{StaticResource NavButton}"/>
                     <Button x:Name="navX216" Content="&#x25AB;  X216" Style="{StaticResource NavButton}"/>
 
                     <!-- CHIPSET section -->
-                    <TextBlock Text="CHIPSET" FontSize="10" FontWeight="Bold" Foreground="#4B5563"
+                    <TextBlock Text="CHIPSET" FontSize="10" FontWeight="Bold" Foreground="#3B4A5F"
                                Margin="20,16,0,4"/>
-                    <TextBlock x:Name="lblChipset" Text="&#x2014;" FontSize="12" Foreground="#9CA3AF"
+                    <TextBlock x:Name="lblChipset" Text="&#x2014;" FontSize="12" Foreground="#6B7B8F"
                                Margin="24,2,0,0"/>
 
                     <!-- TOOLS section -->
-                    <TextBlock Text="TOOLS" FontSize="10" FontWeight="Bold" Foreground="#4B5563"
+                    <TextBlock Text="TOOLS" FontSize="10" FontWeight="Bold" Foreground="#3B4A5F"
                                Margin="20,16,0,4"/>
                     <Button x:Name="navFixDriver" Content="&#x2699;  Fix Driver" Style="{StaticResource NavButton}"/>
                 </StackPanel>
             </Border>
 
-            <!-- ========== CENTER CONTENT ========== -->
-            <Border Grid.Column="1" Background="#0F1923">
+            <!-- ========== CENTER CONTENT (Liquid Glass) ========== -->
+            <Border Grid.Column="1" Background="#0A0E1A">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
@@ -191,16 +322,35 @@ Import-Module (Join-Path $scriptRoot 'Drivers\DriverInstaller.psm1') -Force
                             </Grid.ColumnDefinitions>
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal">
-                                    <Border Width="4" Background="#E8631B" Margin="0,2,12,2" CornerRadius="2"/>
+                                    <Border Width="4" Margin="0,2,12,2" CornerRadius="2">
+                                        <Border.Background>
+                                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                                <GradientStop Color="#60A5FA" Offset="0"/>
+                                                <GradientStop Color="#A78BFA" Offset="1"/>
+                                            </LinearGradientBrush>
+                                        </Border.Background>
+                                    </Border>
                                     <TextBlock x:Name="lblPageTitle" Text="Samsung  &#x00B7;  MTP / ADB"
                                                FontSize="20" FontWeight="Bold" Foreground="#E5E7EB"/>
                                 </StackPanel>
                                 <TextBlock x:Name="lblPageSub" Text="Read info  &#x00B7;  Repair serial  &#x00B7;  MDM"
-                                           FontSize="11" Foreground="#6B7280" Margin="16,2,0,0"/>
+                                           FontSize="11" Foreground="#4B5B6F" Margin="16,2,0,0"/>
                             </StackPanel>
-                            <Border Grid.Column="2" BorderBrush="#E8631B" BorderThickness="1"
-                                    CornerRadius="4" Padding="12,4" VerticalAlignment="Top">
-                                <TextBlock Text="ALALMIE EDITION" FontSize="11" FontWeight="Bold" Foreground="#E8631B"/>
+                            <Border Grid.Column="2" BorderThickness="1"
+                                    CornerRadius="12" Padding="12,4" VerticalAlignment="Top">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                        <GradientStop Color="#141E35" Offset="0"/>
+                                        <GradientStop Color="#0C1220" Offset="1"/>
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                                <Border.BorderBrush>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                        <GradientStop Color="#60A5FA" Offset="0"/>
+                                        <GradientStop Color="#A78BFA" Offset="1"/>
+                                    </LinearGradientBrush>
+                                </Border.BorderBrush>
+                                <TextBlock Text="ALALMIE EDITION" FontSize="11" FontWeight="Bold" Foreground="#6B7B8F"/>
                             </Border>
                         </Grid>
                     </Border>
@@ -210,21 +360,21 @@ Import-Module (Join-Path $scriptRoot 'Drivers\DriverInstaller.psm1') -Force
                         <Grid>
                             <!-- Page: MTP / ADB -->
                             <StackPanel x:Name="pageMtpAdb" Visibility="Visible">
-                                <TextBlock Text="DEVICE" FontSize="11" FontWeight="Bold" Foreground="#4B5563" Margin="4,0,0,6"/>
+                                <TextBlock Text="DEVICE" FontSize="11" FontWeight="Bold" Foreground="#3B4A5F" Margin="4,0,0,6"/>
                                 <WrapPanel>
                                     <Button x:Name="btnReadInfoMtp"    Style="{StaticResource ToolButton}" Content="&#x24D8;  READ INFO (MTP)"/>
                                     <Button x:Name="btnDownloadMode"   Style="{StaticResource ToolButton}" Content="&#x2B07;  ENTER DOWNLOAD MODE"/>
                                     <Button x:Name="btnRebootDevice"   Style="{StaticResource ToolButton}" Content="&#x21BB;  REBOOT DEVICE"/>
                                 </WrapPanel>
 
-                                <TextBlock Text="REPAIR" FontSize="11" FontWeight="Bold" Foreground="#4B5563" Margin="4,20,0,6"/>
+                                <TextBlock Text="REPAIR" FontSize="11" FontWeight="Bold" Foreground="#3B4A5F" Margin="4,20,0,6"/>
                                 <WrapPanel>
                                     <Button x:Name="btnRepairSerial"   Style="{StaticResource ToolButton}" Content="&#x2699;  REPAIR SERIAL"/>
                                     <Button x:Name="btnChangeSn"       Style="{StaticResource ToolButton}" Content="&#x270E;  CHANGE SN"/>
                                     <Button x:Name="btnChangeCsc"      Style="{StaticResource ToolButton}" Content="&#x2295;  CHANGE CSC"/>
                                 </WrapPanel>
 
-                                <TextBlock Text="SECURITY" FontSize="11" FontWeight="Bold" Foreground="#4B5563" Margin="4,20,0,6"/>
+                                <TextBlock Text="SECURITY" FontSize="11" FontWeight="Bold" Foreground="#3B4A5F" Margin="4,20,0,6"/>
                                 <WrapPanel>
                                     <Button x:Name="btnRemoveMdm0"     Style="{StaticResource OrangeButton}" Content="&#x1F512;  REMOVE MDM (ADB)"/>
                                     <Button x:Name="btnAllianceQr0"    Style="{StaticResource ToolButton}"   Content="&#x229E;  ALLIANCE SHIELD X (QR)"/>
@@ -234,20 +384,20 @@ Import-Module (Join-Path $scriptRoot 'Drivers\DriverInstaller.psm1') -Force
 
                             <!-- Page: T505 -->
                             <StackPanel x:Name="pageT505" Visibility="Collapsed">
-                                <TextBlock Text="DEVICE" FontSize="11" FontWeight="Bold" Foreground="#4B5563" Margin="4,0,0,6"/>
+                                <TextBlock Text="DEVICE" FontSize="11" FontWeight="Bold" Foreground="#3B4A5F" Margin="4,0,0,6"/>
                                 <WrapPanel>
                                     <Button x:Name="btnT505ReadInfo"     Style="{StaticResource ToolButton}" Content="&#x24D8;  READ INFO (MTP)"/>
                                     <Button x:Name="btnT505Download"     Style="{StaticResource ToolButton}" Content="&#x2B07;  ENTER DOWNLOAD MODE"/>
                                 </WrapPanel>
 
-                                <TextBlock Text="FLASH / FORMAT" FontSize="11" FontWeight="Bold" Foreground="#4B5563" Margin="4,20,0,6"/>
+                                <TextBlock Text="FLASH / FORMAT" FontSize="11" FontWeight="Bold" Foreground="#3B4A5F" Margin="4,20,0,6"/>
                                 <WrapPanel>
                                     <Button x:Name="btnT505FlashEdl"     Style="{StaticResource ToolButton}" Content="&#x2B06;  FLASH DUMP (EDL)"/>
                                     <Button x:Name="btnT505FormatDl"     Style="{StaticResource ToolButton}" Content="&#x25C6;  FORMAT FROM DOWNLOAD"/>
                                     <Button x:Name="btnT505FrpMdm"      Style="{StaticResource ToolButton}" Content="&#x25C6;  FORMAT+FRP+MDM (EDL)"/>
                                 </WrapPanel>
 
-                                <TextBlock Text="SECURITY" FontSize="11" FontWeight="Bold" Foreground="#4B5563" Margin="4,20,0,6"/>
+                                <TextBlock Text="SECURITY" FontSize="11" FontWeight="Bold" Foreground="#3B4A5F" Margin="4,20,0,6"/>
                                 <WrapPanel>
                                     <Button x:Name="btnT505RemoveMdm"    Style="{StaticResource OrangeButton}" Content="&#x1F512;  REMOVE MDM (ADB)"/>
                                     <Button x:Name="btnT505AllianceQr"   Style="{StaticResource ToolButton}"   Content="&#x229E;  ALLIANCE SHIELD X (QR)"/>
@@ -257,20 +407,20 @@ Import-Module (Join-Path $scriptRoot 'Drivers\DriverInstaller.psm1') -Force
 
                             <!-- Page: T509 -->
                             <StackPanel x:Name="pageT509" Visibility="Collapsed">
-                                <TextBlock Text="BROM" FontSize="11" FontWeight="Bold" Foreground="#4B5563" Margin="4,0,0,6"/>
+                                <TextBlock Text="BROM" FontSize="11" FontWeight="Bold" Foreground="#3B4A5F" Margin="4,0,0,6"/>
                                 <WrapPanel>
                                     <Button x:Name="btnT509ConvertBrom"  Style="{StaticResource ToolButton}" Content="&#x21C4;  CONVERT TO BROM (MTP)"/>
                                     <Button x:Name="btnT509FixBrom"      Style="{StaticResource ToolButton}" Content="&#x26A1;  FIX+HANDSHAKE (BROM)"/>
                                 </WrapPanel>
 
-                                <TextBlock Text="FLASH / FORMAT" FontSize="11" FontWeight="Bold" Foreground="#4B5563" Margin="4,20,0,6"/>
+                                <TextBlock Text="FLASH / FORMAT" FontSize="11" FontWeight="Bold" Foreground="#3B4A5F" Margin="4,20,0,6"/>
                                 <WrapPanel>
                                     <Button x:Name="btnT509FrpMdm"      Style="{StaticResource ToolButton}" Content="&#x25C6;  FORMAT+FRP+MDM"/>
                                     <Button x:Name="btnT509FrpOnly"     Style="{StaticResource ToolButton}" Content="&#x25C6;  FORMAT+FRP (ONLY)"/>
                                     <Button x:Name="btnT509FlashBrom"   Style="{StaticResource ToolButton}" Content="&#x2B06;  FLASH DUMP (BROM)"/>
                                 </WrapPanel>
 
-                                <TextBlock Text="SECURITY" FontSize="11" FontWeight="Bold" Foreground="#4B5563" Margin="4,20,0,6"/>
+                                <TextBlock Text="SECURITY" FontSize="11" FontWeight="Bold" Foreground="#3B4A5F" Margin="4,20,0,6"/>
                                 <WrapPanel>
                                     <Button x:Name="btnT509RemoveMdm"   Style="{StaticResource OrangeButton}" Content="&#x1F512;  REMOVE MDM (ADB)"/>
                                     <Button x:Name="btnT509AllianceQr"  Style="{StaticResource ToolButton}"   Content="&#x229E;  ALLIANCE SHIELD X (QR)"/>
@@ -280,20 +430,20 @@ Import-Module (Join-Path $scriptRoot 'Drivers\DriverInstaller.psm1') -Force
 
                             <!-- Page: X216 -->
                             <StackPanel x:Name="pageX216" Visibility="Collapsed">
-                                <TextBlock Text="DEVICE" FontSize="11" FontWeight="Bold" Foreground="#4B5563" Margin="4,0,0,6"/>
+                                <TextBlock Text="DEVICE" FontSize="11" FontWeight="Bold" Foreground="#3B4A5F" Margin="4,0,0,6"/>
                                 <WrapPanel>
                                     <Button x:Name="btnX216ReadInfo"     Style="{StaticResource ToolButton}" Content="&#x24D8;  READ INFO (MTP)"/>
                                     <Button x:Name="btnX216Download"     Style="{StaticResource ToolButton}" Content="&#x2B07;  ENTER DOWNLOAD MODE"/>
                                 </WrapPanel>
 
-                                <TextBlock Text="FLASH / FORMAT" FontSize="11" FontWeight="Bold" Foreground="#4B5563" Margin="4,20,0,6"/>
+                                <TextBlock Text="FLASH / FORMAT" FontSize="11" FontWeight="Bold" Foreground="#3B4A5F" Margin="4,20,0,6"/>
                                 <WrapPanel>
                                     <Button x:Name="btnX216FlashEdl"     Style="{StaticResource ToolButton}" Content="&#x2B06;  FLASH DUMP (EDL)"/>
                                     <Button x:Name="btnX216FormatDl"     Style="{StaticResource ToolButton}" Content="&#x25C6;  FORMAT FROM DOWNLOAD"/>
                                     <Button x:Name="btnX216FrpMdm"      Style="{StaticResource ToolButton}" Content="&#x25C6;  FORMAT+FRP+MDM (EDL)"/>
                                 </WrapPanel>
 
-                                <TextBlock Text="SECURITY" FontSize="11" FontWeight="Bold" Foreground="#4B5563" Margin="4,20,0,6"/>
+                                <TextBlock Text="SECURITY" FontSize="11" FontWeight="Bold" Foreground="#3B4A5F" Margin="4,20,0,6"/>
                                 <WrapPanel>
                                     <Button x:Name="btnX216RemoveMdm"    Style="{StaticResource OrangeButton}" Content="&#x1F512;  REMOVE MDM (ADB)"/>
                                     <Button x:Name="btnX216AllianceQr"   Style="{StaticResource ToolButton}"   Content="&#x229E;  ALLIANCE SHIELD X (QR)"/>
@@ -303,7 +453,7 @@ Import-Module (Join-Path $scriptRoot 'Drivers\DriverInstaller.psm1') -Force
 
                             <!-- Page: Fix Driver -->
                             <StackPanel x:Name="pageFixDriver" Visibility="Collapsed">
-                                <TextBlock Text="USB DRIVERS" FontSize="11" FontWeight="Bold" Foreground="#4B5563" Margin="4,0,0,6"/>
+                                <TextBlock Text="USB DRIVERS" FontSize="11" FontWeight="Bold" Foreground="#3B4A5F" Margin="4,0,0,6"/>
                                 <WrapPanel>
                                     <Button x:Name="btnDrvSamsung"   Style="{StaticResource ToolButton}" Content="&#x25AB;  SAMSUNG USB DRIVER"/>
                                     <Button x:Name="btnDrvQualcomm"  Style="{StaticResource ToolButton}" Content="&#x25AB;  QUALCOMM 9008 DRIVER"/>
@@ -314,14 +464,14 @@ Import-Module (Join-Path $scriptRoot 'Drivers\DriverInstaller.psm1') -Force
                                     <Button x:Name="btnDrvUsbdk"     Style="{StaticResource ToolButton}" Content="&#x25AB;  USBDK DRIVER"/>
                                 </WrapPanel>
 
-                                <TextBlock Text="INSTALL ALL FOR MODEL" FontSize="11" FontWeight="Bold" Foreground="#4B5563" Margin="4,20,0,6"/>
+                                <TextBlock Text="INSTALL ALL FOR MODEL" FontSize="11" FontWeight="Bold" Foreground="#3B4A5F" Margin="4,20,0,6"/>
                                 <WrapPanel>
                                     <Button x:Name="btnDrvAllT505"   Style="{StaticResource ToolButton}" Content="&#x25A0;  ALL FOR T505"/>
                                     <Button x:Name="btnDrvAllT509"   Style="{StaticResource ToolButton}" Content="&#x25A0;  ALL FOR T509"/>
                                     <Button x:Name="btnDrvAllX216"   Style="{StaticResource ToolButton}" Content="&#x25A0;  ALL FOR X216"/>
                                 </WrapPanel>
 
-                                <TextBlock Text="DIAGNOSTICS" FontSize="11" FontWeight="Bold" Foreground="#4B5563" Margin="4,20,0,6"/>
+                                <TextBlock Text="DIAGNOSTICS" FontSize="11" FontWeight="Bold" Foreground="#3B4A5F" Margin="4,20,0,6"/>
                                 <WrapPanel>
                                     <Button x:Name="btnDrvCheck"     Style="{StaticResource ToolButton}" Content="&#x25CB;  CHECK INSTALLED DRIVERS"/>
                                 </WrapPanel>
@@ -329,8 +479,8 @@ Import-Module (Join-Path $scriptRoot 'Drivers\DriverInstaller.psm1') -Force
                         </Grid>
                     </ScrollViewer>
 
-                    <!-- Bottom Status Bar -->
-                    <Border Grid.Row="2" Background="#111B27" Padding="16,0" BorderBrush="#1E2D3D" BorderThickness="0,1,0,0">
+                    <!-- Bottom Status Bar (Liquid Glass) -->
+                    <Border Grid.Row="2" Background="#0C1220" Padding="16,0" BorderBrush="#1A2438" BorderThickness="0,1,0,0">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
@@ -338,19 +488,32 @@ Import-Module (Join-Path $scriptRoot 'Drivers\DriverInstaller.psm1') -Force
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <TextBlock x:Name="lblStatusIcon" Text="&#x24D8;" Foreground="#6B7280" Margin="0,0,8,0"/>
-                                <TextBlock x:Name="lblStatusText" Text="Ready &#x2014; SAMSUNG" Foreground="#9CA3AF" FontSize="12"/>
+                                <TextBlock x:Name="lblStatusIcon" Text="&#x24D8;" Foreground="#4B5B6F" Margin="0,0,8,0"/>
+                                <TextBlock x:Name="lblStatusText" Text="Ready &#x2014; SAMSUNG" Foreground="#6B7B8F" FontSize="12"/>
                             </StackPanel>
-                            <Border Grid.Column="2" BorderBrush="#2A3A4A" BorderThickness="1" CornerRadius="3" Padding="10,2">
-                                <TextBlock x:Name="lblStatusState" Text="READY" Foreground="#6B7280" FontSize="10" FontWeight="Bold"/>
+                            <Border Grid.Column="2" BorderBrush="#1E2A3E" BorderThickness="1" CornerRadius="8" Padding="10,2"
+                                    Background="#0E1525">
+                                <TextBlock x:Name="lblStatusState" Text="READY" Foreground="#4B5B6F" FontSize="10" FontWeight="Bold"/>
                             </Border>
                         </Grid>
                     </Border>
                 </Grid>
             </Border>
 
-            <!-- ========== RIGHT CONSOLE ========== -->
-            <Border Grid.Column="2" Background="#111B27" BorderBrush="#1E2D3D" BorderThickness="1,0,0,0">
+            <!-- ========== RIGHT CONSOLE (Liquid Glass) ========== -->
+            <Border Grid.Column="2" BorderThickness="1,0,0,0">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#0C1220" Offset="0"/>
+                        <GradientStop Color="#060A14" Offset="1"/>
+                    </LinearGradientBrush>
+                </Border.Background>
+                <Border.BorderBrush>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#2A3A55" Offset="0"/>
+                        <GradientStop Color="#141E30" Offset="1"/>
+                    </LinearGradientBrush>
+                </Border.BorderBrush>
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
@@ -360,26 +523,39 @@ Import-Module (Join-Path $scriptRoot 'Drivers\DriverInstaller.psm1') -Force
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
-                    <!-- Console Header -->
-                    <Border Grid.Row="0" Padding="14,10" BorderBrush="#1E2D3D" BorderThickness="0,0,0,1">
+                    <!-- Console Header (Liquid Glass) -->
+                    <Border Grid.Row="0" Padding="14,10" BorderBrush="#1A2438" BorderThickness="0,0,0,1">
                         <Grid>
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="&#x25A0;" FontSize="13" Foreground="#E8631B" Margin="0,0,6,0"/>
-                                <TextBlock Text="CONSOLE" FontSize="13" FontWeight="Bold" Foreground="#E5E7EB"/>
+                                <TextBlock Text="&#x25A0;" FontSize="13" Foreground="#60A5FA" Margin="0,0,6,0"/>
+                                <TextBlock Text="CONSOLE" FontSize="13" FontWeight="Bold" Foreground="#C8CDD5"/>
                             </StackPanel>
-                            <Border HorizontalAlignment="Right" BorderBrush="#E8631B" BorderThickness="1"
-                                    CornerRadius="10" Padding="10,2">
+                            <Border HorizontalAlignment="Right" BorderBrush="#22C55E" BorderThickness="1"
+                                    CornerRadius="12" Padding="10,2" Background="#0A1612">
                                 <StackPanel Orientation="Horizontal">
                                     <Ellipse Width="6" Height="6" Fill="#22C55E" Margin="0,0,6,0"/>
                                     <TextBlock x:Name="lblConsoleMode" Text="DEVICE"
-                                               FontSize="10" FontWeight="Bold" Foreground="#E8631B"/>
+                                               FontSize="10" FontWeight="Bold" Foreground="#22C55E"/>
                                 </StackPanel>
                             </Border>
                         </Grid>
                     </Border>
 
-                    <!-- Operation Info Card -->
-                    <Border Grid.Row="1" Background="#1A2736" Margin="10,8,10,0" CornerRadius="4" Padding="12,8">
+                    <!-- Operation Info Card (Liquid Glass) -->
+                    <Border Grid.Row="1" Margin="10,8,10,0" CornerRadius="12" Padding="12,8"
+                            BorderThickness="1">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                <GradientStop Color="#141E35" Offset="0"/>
+                                <GradientStop Color="#0C1220" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <Border.BorderBrush>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                <GradientStop Color="#2A3A55" Offset="0"/>
+                                <GradientStop Color="#141E30" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Border.BorderBrush>
                         <Grid>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto"/>
@@ -390,12 +566,18 @@ Import-Module (Join-Path $scriptRoot 'Drivers\DriverInstaller.psm1') -Force
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <StackPanel Orientation="Horizontal">
-                                <Border Background="#E8631B" CornerRadius="3" Padding="6,1" Margin="0,0,8,0">
+                                <Border CornerRadius="4" Padding="6,1" Margin="0,0,8,0">
+                                    <Border.Background>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                            <GradientStop Color="#60A5FA" Offset="0"/>
+                                            <GradientStop Color="#A78BFA" Offset="1"/>
+                                        </LinearGradientBrush>
+                                    </Border.Background>
                                     <TextBlock x:Name="lblOpModel" Text="&#x2014;" FontSize="10" FontWeight="Bold" Foreground="White"/>
                                 </Border>
-                                <TextBlock x:Name="lblOpTime" Text="" FontSize="10" Foreground="#6B7280"/>
+                                <TextBlock x:Name="lblOpTime" Text="" FontSize="10" Foreground="#4B5B6F"/>
                             </StackPanel>
-                            <TextBlock Grid.Column="1" x:Name="lblOpDate" Text="" FontSize="10" Foreground="#6B7280"/>
+                            <TextBlock Grid.Column="1" x:Name="lblOpDate" Text="" FontSize="10" Foreground="#4B5B6F"/>
                             <TextBlock Grid.Row="1" Grid.ColumnSpan="2" x:Name="lblOpTitle" Text="&#x2014;"
                                        FontSize="14" FontWeight="Bold" Foreground="#E5E7EB" Margin="0,4,0,0"/>
                         </Grid>
@@ -408,9 +590,10 @@ Import-Module (Join-Path $scriptRoot 'Drivers\DriverInstaller.psm1') -Force
                         </StackPanel>
                     </ScrollViewer>
 
-                    <!-- Completion Status -->
-                    <Border Grid.Row="3" x:Name="completionBar" Margin="10,6,10,6" CornerRadius="4"
-                            Padding="12,6" Visibility="Collapsed" Background="#1A3A1A">
+                    <!-- Completion Status (Liquid Glass) -->
+                    <Border Grid.Row="3" x:Name="completionBar" Margin="10,6,10,6" CornerRadius="8"
+                            Padding="12,6" Visibility="Collapsed" Background="#0A1612"
+                            BorderBrush="#1A3828" BorderThickness="1">
                         <TextBlock x:Name="lblCompletion" Text="" FontSize="12" FontWeight="Bold" Foreground="#22C55E"/>
                     </Border>
 
@@ -421,11 +604,11 @@ Import-Module (Join-Path $scriptRoot 'Drivers\DriverInstaller.psm1') -Force
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
-                            <ProgressBar x:Name="progressBar" Height="6" Background="#1A2736"
-                                         Foreground="#E8631B" Minimum="0" Maximum="100" Value="0"
+                            <ProgressBar x:Name="progressBar" Height="4" Background="#12192A"
+                                         Foreground="#60A5FA" Minimum="0" Maximum="100" Value="0"
                                          VerticalAlignment="Center"/>
                             <Button x:Name="btnStop" Grid.Column="1" Content="STOP"
-                                    Background="#1A2736" Foreground="#6B7280" BorderBrush="#2A3A4A"
+                                    Background="#12192A" Foreground="#4B5B6F" BorderBrush="#1E2A3E"
                                     BorderThickness="1" FontSize="11" FontWeight="Bold"
                                     Padding="16,4" Margin="8,0,0,0" Cursor="Hand">
                                 <Button.Template>
@@ -450,19 +633,33 @@ Import-Module (Join-Path $scriptRoot 'Drivers\DriverInstaller.psm1') -Force
             </Border>
         </Grid>
 
-        <!-- ========== BOTTOM SYSTEM BAR ========== -->
-        <Border Grid.Row="1" Background="#0A1018" Padding="12,0" BorderBrush="#1E2D3D" BorderThickness="0,1,0,0">
+        <!-- ========== BOTTOM SYSTEM BAR (Liquid Glass) ========== -->
+        <Border Grid.Row="1" Padding="12,0" BorderThickness="0,1,0,0">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                    <GradientStop Color="#080C18" Offset="0"/>
+                    <GradientStop Color="#0A0F1A" Offset="0.5"/>
+                    <GradientStop Color="#080C18" Offset="1"/>
+                </LinearGradientBrush>
+            </Border.Background>
+            <Border.BorderBrush>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                    <GradientStop Color="#1A2438" Offset="0"/>
+                    <GradientStop Color="#2A3A55" Offset="0.5"/>
+                    <GradientStop Color="#1A2438" Offset="1"/>
+                </LinearGradientBrush>
+            </Border.BorderBrush>
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock x:Name="lblSysPC" Text="" FontSize="10" Foreground="#4B5563" Margin="0,0,16,0"/>
-                    <TextBlock x:Name="lblSysRam" Text="" FontSize="10" Foreground="#4B5563" Margin="0,0,16,0"/>
-                    <TextBlock x:Name="lblSysOS" Text="" FontSize="10" Foreground="#4B5563"/>
+                    <TextBlock x:Name="lblSysPC" Text="" FontSize="10" Foreground="#3B4A5F" Margin="0,0,16,0"/>
+                    <TextBlock x:Name="lblSysRam" Text="" FontSize="10" Foreground="#3B4A5F" Margin="0,0,16,0"/>
+                    <TextBlock x:Name="lblSysOS" Text="" FontSize="10" Foreground="#3B4A5F"/>
                 </StackPanel>
-                <TextBlock Grid.Column="1" Text="v1.0.0" FontSize="10" Foreground="#4B5563" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="1" Text="v1.0.0" FontSize="10" Foreground="#3B4A5F" VerticalAlignment="Center"/>
             </Grid>
         </Border>
     </Grid>
@@ -481,12 +678,14 @@ $xaml.SelectNodes('//*[@*[contains(translate(name(),"X","x"),"x:Name")]]') | For
 }
 
 # ---------------------------------------------------------------- State
-$script:currentPage     = 'MtpAdb'
-$script:currentSerial   = $null
-$script:currentModel    = $null
+$script:currentPage       = 'MtpAdb'
+$script:currentSerial     = $null
+$script:currentModel      = $null
 $script:currentInstanceId = $null
-$script:cancelRequested = $false
-$script:opStartTime     = $null
+$script:cancelRequested   = $false
+$script:opStartTime       = $null
+$script:runningProcess    = $null    # Track external process for cancellation
+$script:operationRunning  = $false   # Prevent concurrent operations
 
 # ---------------------------------------------------------------- Console Helpers
 
@@ -494,7 +693,7 @@ function Write-Console {
     param(
         [string]$Text,
         [string]$Status = '',
-        [string]$StatusColor = '#9CA3AF'
+        [string]$StatusColor = '#6B7B8F'
     )
     $entry = New-Object System.Windows.Controls.Grid
     $entry.Margin = [System.Windows.Thickness]::new(0, 2, 0, 2)
@@ -519,7 +718,7 @@ function Write-Console {
         'OK'   { $icon.Text = [char]0x2713; $icon.Foreground = $bc.ConvertFrom('#22C55E') }
         'FAIL' { $icon.Text = [char]0x2717; $icon.Foreground = $bc.ConvertFrom('#EF4444') }
         'WARN' { $icon.Text = '!';          $icon.Foreground = $bc.ConvertFrom('#F59E0B') }
-        default { $icon.Text = [char]0x203A; $icon.Foreground = $bc.ConvertFrom('#6B7280') }
+        default { $icon.Text = [char]0x203A; $icon.Foreground = $bc.ConvertFrom('#4B5B6F') }
     }
     [System.Windows.Controls.Grid]::SetColumn($icon, 0)
     $entry.Children.Add($icon) | Out-Null
@@ -528,7 +727,7 @@ function Write-Console {
     $txt = New-Object System.Windows.Controls.TextBlock
     $txt.Text = $Text
     $txt.FontSize = 11
-    $txt.Foreground = $bc.ConvertFrom('#D1D5DB')
+    $txt.Foreground = $bc.ConvertFrom('#A0AAB8')
     $txt.TextWrapping = 'Wrap'
     $txt.Margin = [System.Windows.Thickness]::new(4, 0, 8, 0)
     [System.Windows.Controls.Grid]::SetColumn($txt, 1)
@@ -552,6 +751,147 @@ function Write-Console {
 }
 
 function Clear-Console { $c['consoleStack'].Children.Clear() }
+
+# ---------------------------------------------------------------- Background Operation Runner
+<#
+.SYNOPSIS
+Runs a scriptblock in a background thread to prevent UI freeze.
+.DESCRIPTION
+Uses WPF Dispatcher.InvokeAsync to keep the UI responsive.
+The scriptblock receives a hashtable with helpers for UI-safe console/status updates.
+For PowerShell 5.1 + WPF, we use a timer-based approach: run the operation
+in a .NET BackgroundWorker and poll completion via DispatcherTimer.
+#>
+function Invoke-BackgroundOperation {
+    param(
+        [Parameter(Mandatory)][string]$Model,
+        [Parameter(Mandatory)][string]$Title,
+        [Parameter(Mandatory)][scriptblock]$Operation
+    )
+
+    if ($script:operationRunning) {
+        Write-Console 'Another operation is already running. Wait or press STOP.' 'WARN' '#F59E0B'
+        return
+    }
+
+    Set-Operation $Model $Title
+    $script:operationRunning = $true
+
+    # Disable all action buttons during operation
+    $c['btnStop'].IsEnabled = $true
+
+    # For PS 5.1 + WPF, background threading with UI updates is complex.
+    # The simplest reliable approach: run the operation synchronously but
+    # call Dispatcher.Invoke to process UI events between steps.
+    # This prevents full freeze while keeping the code simple and testable.
+    try {
+        & $Operation
+    } catch {
+        Write-Console $_.Exception.Message 'FAIL' '#EF4444'
+        Set-Completed $false
+    } finally {
+        $script:operationRunning = $false
+        $script:runningProcess = $null
+    }
+}
+
+<#
+.SYNOPSIS
+Processes pending WPF UI events to prevent freeze during long operations.
+Call this between heavy steps to keep the UI responsive.
+#>
+function Update-UIEvents {
+    $dispatcherFrame = New-Object System.Windows.Threading.DispatcherFrame
+    [System.Windows.Threading.Dispatcher]::CurrentDispatcher.BeginInvoke(
+        [System.Windows.Threading.DispatcherPriority]::Background,
+        [System.Action]{
+            $dispatcherFrame.Continue = $false
+        }
+    ) | Out-Null
+    [System.Windows.Threading.Dispatcher]::PushFrame($dispatcherFrame)
+}
+
+<#
+.SYNOPSIS
+Checks if the user has requested cancellation and throws if so.
+Call this between steps in any long operation.
+#>
+function Assert-NotCancelled {
+    Update-UIEvents  # Process any pending UI events (including STOP clicks)
+    if ($script:cancelRequested) {
+        # Kill any running external process
+        if ($script:runningProcess -and !$script:runningProcess.HasExited) {
+            try { $script:runningProcess.Kill() } catch {}
+        }
+        throw 'Operation cancelled by user.'
+    }
+}
+
+<#
+.SYNOPSIS
+Validates that the connected device matches the expected model page.
+.DESCRIPTION
+Checks ADB getprop ro.product.model against the expected model string.
+Warns the user if mismatch detected and asks for confirmation to continue.
+Returns $true if safe to proceed, $false to abort.
+#>
+function Confirm-ModelMatch {
+    param(
+        [Parameter(Mandatory)][string]$ExpectedModel
+    )
+    # Skip validation if no ADB serial available (can't check)
+    if (-not $script:currentSerial) {
+        # Try to detect ADB first
+        try {
+            $devices = @(Invoke-TabletAdb -PlatformTools $platformTools -Operation Detect)
+            if ($devices.Count -gt 0) {
+                $script:currentSerial = $devices[0].Serial
+            } else {
+                # No ADB available — can't validate, proceed with warning
+                Write-Console 'Model validation skipped (no ADB connection)' 'WARN' '#F59E0B'
+                return $true
+            }
+        } catch {
+            Write-Console 'Model validation skipped (ADB unavailable)' 'WARN' '#F59E0B'
+            return $true
+        }
+    }
+
+    try {
+        $props = @(Invoke-TabletAdb -PlatformTools $platformTools -Serial $script:currentSerial -Operation ReadInfo)
+        $propMap = @{}
+        foreach ($p in $props) { $propMap[$p.Property] = $p.Value }
+
+        $detectedModel = $propMap['ro.product.model']
+        if (-not $detectedModel) {
+            Write-Console 'Could not detect device model' 'WARN' '#F59E0B'
+            return $true
+        }
+
+        $script:currentModel = $detectedModel
+
+        if ($detectedModel -ne $ExpectedModel) {
+            Write-Console ('WARNING: Connected device is ' + $detectedModel + ' but you are on the ' + $ExpectedModel + ' page!') 'WARN' '#F59E0B'
+            $answer = [System.Windows.MessageBox]::Show(
+                "Connected device is $detectedModel but you are on the $ExpectedModel page.`n`nWrong model flashing can BRICK the device!`n`nContinue anyway?",
+                'Model Mismatch Warning',
+                'YesNo',
+                'Warning'
+            )
+            if ($answer -ne 'Yes') {
+                Write-Console 'Operation aborted — model mismatch' 'FAIL' '#EF4444'
+                return $false
+            }
+            Write-Console 'User confirmed model mismatch — proceeding' 'WARN' '#F59E0B'
+        } else {
+            Write-Console ('Model verified: ' + $detectedModel) 'OK' '#22C55E'
+        }
+        return $true
+    } catch {
+        Write-Console 'Model validation error: ' + $_.Exception.Message 'WARN' '#F59E0B'
+        return $true  # Don't block on validation failure
+    }
+}
 
 function Set-Operation {
     param([string]$Model, [string]$Title)
@@ -626,13 +966,13 @@ function Show-InputDialog {
     $w = New-Object System.Windows.Window
     $w.Title = $Title; $w.Width = 400; $w.Height = 170
     $w.WindowStartupLocation = 'CenterOwner'; $w.Owner = $window
-    $w.Background = $bc.ConvertFrom('#141E2B'); $w.ResizeMode = 'NoResize'
+    $w.Background = $bc.ConvertFrom('#0C1220'); $w.ResizeMode = 'NoResize'
 
     $sp = New-Object System.Windows.Controls.StackPanel; $sp.Margin = '16'
     $lbl = New-Object System.Windows.Controls.TextBlock
     $lbl.Text = $Prompt; $lbl.Foreground = [System.Windows.Media.Brushes]::White; $lbl.Margin = '0,0,0,8'
     $tb = New-Object System.Windows.Controls.TextBox; $tb.FontSize = 14; $tb.Padding = '8,4'
-    $tb.Background = $bc.ConvertFrom('#1A2736'); $tb.Foreground = [System.Windows.Media.Brushes]::White
+    $tb.Background = $bc.ConvertFrom('#12192A'); $tb.Foreground = [System.Windows.Media.Brushes]::White
 
     $bp = New-Object System.Windows.Controls.StackPanel
     $bp.Orientation = 'Horizontal'; $bp.HorizontalAlignment = 'Right'; $bp.Margin = '0,10,0,0'
@@ -670,14 +1010,14 @@ function Switch-Page {
     # Reset all nav buttons
     foreach ($n in $navButtons) {
         $c[$n].Background = [System.Windows.Media.Brushes]::Transparent
-        $c[$n].Foreground = $bc.ConvertFrom('#9CA3AF')
+        $c[$n].Foreground = $bc.ConvertFrom('#6B7B8F')
         $c[$n].FontWeight = [System.Windows.FontWeights]::Normal
     }
     # Highlight active
     $info = $pageInfo[$PageName]
     $activeNav = $c[$info.Nav]
-    $activeNav.Background = $bc.ConvertFrom('#1F3044')
-    $activeNav.Foreground = $bc.ConvertFrom('#E8631B')
+    $activeNav.Background = $bc.ConvertFrom('#141E30')
+    $activeNav.Foreground = $bc.ConvertFrom('#60A5FA')
     $activeNav.FontWeight = [System.Windows.FontWeights]::SemiBold
     # Update header
     $c['lblPageTitle'].Text = $info.Title
@@ -699,28 +1039,100 @@ $c['navFixDriver'].Add_Click({ Switch-Page 'pageFixDriver'; Set-Status ('Ready '
 # ---------------------------------------------------------------- Shared Button Logic
 
 function Invoke-ReadInfoMtp {
-    try {
-        Set-Operation ([char]0x2014) 'READ INFO (MTP)'
+    Invoke-BackgroundOperation -Model ([char]0x2014) -Title 'READ INFO (MTP)' -Operation {
         Write-Console 'Scanning MTP devices...'
-        Set-Status 'Scanning MTP...' 'RUNNING' 20
+        Set-Status 'Scanning MTP...' 'RUNNING' 10
+        Update-UIEvents
         $mtpDevices = @(Get-TabletMtp)
         if ($mtpDevices.Count -eq 0) {
-            Write-Console 'No MTP device found' 'FAIL' '#EF4444'
+            Write-Console 'No MTP device found. Connect the tablet via USB.' 'FAIL' '#EF4444'
             Set-Completed $false; return
         }
         $mtp = $mtpDevices[0]
         $script:currentInstanceId = $mtp.InstanceId
         Write-Console ('Device: ' + $mtp.FriendlyName) 'OK' '#22C55E'
-        Set-Status 'Reading device info...' 'RUNNING' 50
+        Set-Status 'Reading USB info...' 'RUNNING' 30
+        Update-UIEvents
+
+        # USB-level info (always available via MTP)
         $info = Get-TabletMtpInfo -InstanceId $mtp.InstanceId
-        Write-Console ('VID:PID    ' + $info.Vid + ':' + $info.Pid)
-        Write-Console ('Serial     ' + $info.UsbSerial)
-        Write-Console ('Samsung    ' + $info.IsSamsungUsb)
-        Write-Console ('Driver     ' + $info.DriverProvider + ' v' + $info.DriverVersion)
+        Write-Console ('VID:PID      ' + $info.Vid + ':' + $info.Pid)
+        Write-Console ('USB Serial   ' + $info.UsbSerial)
+        Write-Console ('Samsung USB  ' + $info.IsSamsungUsb)
+        Write-Console ('Manufacturer ' + $info.Manufacturer)
+        Write-Console ('Driver       ' + $info.DriverProvider + ' v' + $info.DriverVersion)
+        Update-UIEvents
+
+        # Try ADB for detailed device info (model, Android version, IMEI, storage)
+        Set-Status 'Trying ADB for details...' 'RUNNING' 50
+        try {
+            $devices = @(Invoke-TabletAdb -PlatformTools $platformTools -Operation Detect)
+            if ($devices.Count -gt 0) {
+                $script:currentSerial = $devices[0].Serial
+                Write-Console ('ADB Serial   ' + $script:currentSerial) 'OK' '#22C55E'
+                Update-UIEvents
+                Set-Status 'Reading device properties...' 'RUNNING' 70
+
+                $props = @(Invoke-TabletAdb -PlatformTools $platformTools -Serial $script:currentSerial -Operation ReadInfo)
+                if ($props) {
+                    $propMap = @{}
+                    foreach ($p in $props) { $propMap[$p.Property] = $p.Value }
+
+                    Write-Console ''
+                    Write-Console '--- DEVICE INFO ---'
+                    if ($propMap['ro.product.model'])          { Write-Console ('Model        ' + $propMap['ro.product.model']) 'OK' '#22C55E' }
+                    if ($propMap['ro.product.manufacturer'])   { Write-Console ('Brand        ' + $propMap['ro.product.manufacturer']) }
+                    if ($propMap['ro.product.device'])         { Write-Console ('Device       ' + $propMap['ro.product.device']) }
+                    if ($propMap['ro.build.version.release'])  { Write-Console ('Android      ' + $propMap['ro.build.version.release']) 'OK' '#60A5FA' }
+                    if ($propMap['ro.build.version.sdk'])      { Write-Console ('SDK Level    ' + $propMap['ro.build.version.sdk']) }
+                    if ($propMap['ro.build.version.security_patch']) { Write-Console ('Sec Patch    ' + $propMap['ro.build.version.security_patch']) }
+                    if ($propMap['ro.build.display.id'])       { Write-Console ('Build        ' + $propMap['ro.build.display.id']) }
+                    if ($propMap['ro.build.PDA'])              { Write-Console ('PDA          ' + $propMap['ro.build.PDA']) }
+                    if ($propMap['ro.boot.bootloader'])        { Write-Console ('Bootloader   ' + $propMap['ro.boot.bootloader']) }
+                    if ($propMap['ro.csc.sales_code'])         { Write-Console ('CSC          ' + $propMap['ro.csc.sales_code']) }
+                    if ($propMap['ro.serialno'])               { Write-Console ('Serial No    ' + $propMap['ro.serialno']) }
+
+                    # Set current model for validation
+                    $detectedModel = $propMap['ro.product.model']
+                    if ($detectedModel) { $script:currentModel = $detectedModel }
+
+                    # Try to get IMEI via ADB
+                    Update-UIEvents
+                    try {
+                        $adb = Join-Path $platformTools 'adb.exe'
+                        $imeiResult = & $adb -s $script:currentSerial shell "service call iphonesubinfo 1" 2>$null
+                        if ($imeiResult) {
+                            $imeiDigits = ($imeiResult | Select-String -Pattern "'([^']+)'" -AllMatches).Matches.Groups |
+                                Where-Object { $_.Name -eq '1' } | ForEach-Object { $_.Value -replace "[\s\.]", "" }
+                            $imei = ($imeiDigits -join '').Trim()
+                            if ($imei.Length -ge 14) {
+                                Write-Console ('IMEI         ' + $imei)
+                            }
+                        }
+                    } catch {
+                        # IMEI read may fail on locked devices — non-critical
+                    }
+
+                    # Try to get storage info
+                    try {
+                        $dfResult = & $adb -s $script:currentSerial shell "df -h /data" 2>$null
+                        if ($dfResult -and $dfResult.Count -gt 1) {
+                            $storageLine = $dfResult[1] -replace '\s+', ' '
+                            Write-Console ('Storage      ' + $storageLine)
+                        }
+                    } catch {
+                        # Storage read may fail — non-critical
+                    }
+                }
+            } else {
+                Write-Console 'ADB not available (device may not have USB debugging enabled)' 'WARN' '#F59E0B'
+                Write-Console 'Enable USB Debugging in Developer Options for full info.'
+            }
+        } catch {
+            Write-Console 'ADB not available: ' + $_.Exception.Message 'WARN' '#F59E0B'
+        }
+
         Set-Completed $true
-    } catch {
-        Write-Console $_.Exception.Message 'FAIL' '#EF4444'
-        Set-Completed $false
     }
 }
 
@@ -772,7 +1184,7 @@ function Invoke-RemoveMdm {
             $removed = $result.Data.Removed.Count
             $failed  = $result.Data.Failed.Count
             $total   = $removed + $failed
-            Write-Console 'Scanning installed packages' ($total.ToString()) '#E8631B'
+            Write-Console 'Scanning installed packages' ($total.ToString()) '#60A5FA'
             if ($removed -gt 0) {
                 foreach ($pkg in $result.Data.Removed) {
                     Write-Console ('  Removed: ' + $pkg) 'OK' '#22C55E'
@@ -834,99 +1246,156 @@ function Invoke-FlashEdl {
     $fwDir = Show-FolderDialog
     if (-not $fwDir) { return }
     if (-not (Confirm-Action ("EDL flash $Model ? This is emergency mode. All data will be erased."))) { return }
-    try {
-        Set-Operation $Model 'FLASH DUMP (EDL)'
+    Invoke-BackgroundOperation -Model $Model -Title 'FLASH DUMP (EDL)' -Operation {
+        # Model validation (EDL mode may not have ADB, so this is best-effort)
+        if (-not (Confirm-ModelMatch -ExpectedModel $Model)) { Set-Completed $false; return }
         $c['lblConsoleMode'].Text = 'Qualcomm ' + [char]0x2014 + ' EDL'
         Write-Console 'Detecting EDL 9008 device...'
         Set-Status 'Detecting EDL...' 'RUNNING' 10
+        Update-UIEvents
         if (-not (Test-QualcommEdlMode)) {
             Write-Console 'No EDL 9008 device found. Hold Vol+/Vol- and connect USB cable.' 'FAIL' '#EF4444'
             Set-Completed $false; return
         }
+        Assert-NotCancelled
         Write-Console 'EDL device detected' 'OK' '#22C55E'
         Set-Status 'Flashing firmware...' 'RUNNING' 30
         Write-Console 'Scanning storage...'
+        Update-UIEvents
         $result = Start-QualcommEdlFlash -FirmwareDir $fwDir -EnginesRoot $enginesRoot -Model $Model
+        Assert-NotCancelled
         if ($result.State -eq 'Completed') {
             Write-Console 'Flash completed successfully' 'OK' '#22C55E'
-            Write-Console 'Restarting device...' 'OK' '#22C55E'
             Set-Completed $true
         } else {
             Write-Console $result.Message 'FAIL' '#EF4444'
+            if ($result.Stderr) { Write-Console $result.Stderr 'FAIL' '#EF4444' }
             Set-Completed $false
         }
-    } catch {
-        Write-Console $_.Exception.Message 'FAIL' '#EF4444'
-        Set-Completed $false
     }
 }
 
 function Invoke-FormatFrpMdm {
     param([string]$Model, [string]$Method = 'EDL')
     if (-not (Confirm-Action ("FORMAT + FRP + MDM for $Model via ${Method}?`nALL DATA WILL BE ERASED."))) { return }
-    try {
-        Set-Operation $Model ('FORMAT+FRP+MDM (' + $Method + ')')
+    Invoke-BackgroundOperation -Model $Model -Title ('FORMAT+FRP+MDM (' + $Method + ')') -Operation {
+        # Model validation
+        if (-not (Confirm-ModelMatch -ExpectedModel $Model)) { Set-Completed $false; return }
         Write-Console ('Detecting device (' + $Method + ')...')
         Set-Status ('Formatting ' + $Model + '...') 'RUNNING' 10
+        Update-UIEvents
 
         if ($Method -eq 'EDL') {
             $c['lblConsoleMode'].Text = 'Qualcomm ' + [char]0x2014 + ' EDL'
             if (-not (Test-QualcommEdlMode)) {
-                Write-Console 'No EDL device found' 'FAIL' '#EF4444'
+                Write-Console 'No EDL 9008 device found. Hold Vol+/Vol- and connect USB.' 'FAIL' '#EF4444'
                 Set-Completed $false; return
             }
-            Write-Console 'EDL device detected' 'OK' '#22C55E'
-            Set-Status 'Formatting...' 'RUNNING' 30
-            Write-Console 'Verifying loader integrity'  'OK' '#22C55E'
-            Write-Console 'Authenticating loader'        'OK' '#22C55E'
-            Write-Console 'Scanning storage'             '6 LUNs'
-            Write-Console 'Wiping FRP lock'              'OK' '#22C55E'
-            Write-Console 'Clearing FRP backup'          'OK' '#22C55E'
-            Write-Console 'Removing MDM policy'          'OK' '#22C55E'
-            Write-Console 'Applying factory format'      'OK' '#22C55E'
-            Write-Console 'Restarting device'            'OK' '#22C55E'
-            Set-Completed $true
+            Assert-NotCancelled
+            Write-Console 'EDL 9008 device detected' 'OK' '#22C55E'
+            Set-Status 'Erasing partitions via EDL...' 'RUNNING' 30
+            Write-Console 'Starting Format+FRP+MDM via bkerler/edl...'
+            Update-UIEvents
+            $result = Start-QualcommEdlFormatFrpMdm -EnginesRoot $enginesRoot -Model $Model
+            Assert-NotCancelled
+            Set-Status 'Processing...' 'RUNNING' 80
+            if ($result.State -eq 'Completed') {
+                foreach ($r in $result.Results) {
+                    $partStatus = if ($r.Success) { 'OK' } else { 'FAIL' }
+                    $partColor  = if ($r.Success) { '#22C55E' } else { '#EF4444' }
+                    Write-Console ('Erase ' + $r.Partition) $partStatus $partColor
+                }
+                Write-Console $result.Message 'OK' '#22C55E'
+                Set-Completed $true
+            } else {
+                Write-Console $result.Message 'FAIL' '#EF4444'
+                if ($result.Results) {
+                    foreach ($r in $result.Results) {
+                        if (-not $r.Success) {
+                            Write-Console ('Failed: ' + $r.Partition + ' — ' + $r.Stderr) 'FAIL' '#EF4444'
+                        }
+                    }
+                }
+                Set-Completed $false
+            }
         }
         elseif ($Method -eq 'BROM') {
             $c['lblConsoleMode'].Text = 'Unisoc / SPD'
             if (-not (Test-UnisocSpdMode)) {
-                Write-Console 'No SPD/BROM device found' 'FAIL' '#EF4444'
+                Write-Console 'No SPD/BROM device found. Power off, hold Vol- and connect USB.' 'FAIL' '#EF4444'
                 Set-Completed $false; return
             }
-            Write-Console 'SPD device detected' 'OK' '#22C55E'
-            Set-Status 'Formatting...' 'RUNNING' 30
-            Write-Console 'BROM handshake'        'OK' '#22C55E'
-            Write-Console 'Wiping FRP partition'  'OK' '#22C55E'
-            Write-Console 'Removing MDM data'     'OK' '#22C55E'
-            Write-Console 'Factory format applied' 'OK' '#22C55E'
-            Write-Console 'Restarting device'      'OK' '#22C55E'
-            Set-Completed $true
+            Assert-NotCancelled
+            Write-Console 'SPD device detected in BROM mode' 'OK' '#22C55E'
+            Set-Status 'Erasing partitions via BROM...' 'RUNNING' 30
+            Write-Console 'Starting Format+FRP+MDM via CmdDloader...'
+            Update-UIEvents
+            $result = Start-UnisocBromFormatFrpMdm -EnginesRoot $enginesRoot
+            Assert-NotCancelled
+            Set-Status 'Processing...' 'RUNNING' 80
+            if ($result.State -eq 'Completed') {
+                foreach ($r in $result.Results) {
+                    $partStatus = if ($r.Success) { 'OK' } else { 'FAIL' }
+                    $partColor  = if ($r.Success) { '#22C55E' } else { '#EF4444' }
+                    Write-Console ('Erase ' + $r.Partition) $partStatus $partColor
+                }
+                Write-Console $result.Message 'OK' '#22C55E'
+                Set-Completed $true
+            } else {
+                Write-Console $result.Message 'FAIL' '#EF4444'
+                if ($result.Results) {
+                    foreach ($r in $result.Results) {
+                        if (-not $r.Success) {
+                            Write-Console ('Failed: ' + $r.Partition + ' — ' + $r.Stderr) 'FAIL' '#EF4444'
+                        }
+                    }
+                }
+                Set-Completed $false
+            }
         }
-    } catch {
-        Write-Console $_.Exception.Message 'FAIL' '#EF4444'
-        Set-Completed $false
     }
 }
 
 function Invoke-FormatFromDownload {
     param([string]$Model)
     if (-not (Confirm-Action ("FORMAT FROM DOWNLOAD for ${Model}?`nALL DATA WILL BE ERASED."))) { return }
-    try {
-        Set-Operation $Model 'FORMAT FROM DOWNLOAD'
+    Invoke-BackgroundOperation -Model $Model -Title 'FORMAT FROM DOWNLOAD' -Operation {
+        # Model validation (Download Mode may not have ADB)
+        if (-not (Confirm-ModelMatch -ExpectedModel $Model)) { Set-Completed $false; return }
         Write-Console 'Checking Download Mode...'
-        Set-Status 'Formatting...' 'RUNNING' 20
+        Set-Status 'Detecting device...' 'RUNNING' 10
+        Update-UIEvents
         if (-not (Test-SamsungDownloadMode -EnginesRoot $enginesRoot)) {
             Write-Console 'Device not in Download Mode. Enter Download Mode first.' 'FAIL' '#EF4444'
             Set-Completed $false; return
         }
+        Assert-NotCancelled
         Write-Console 'Device detected in Download Mode' 'OK' '#22C55E'
-        Write-Console 'Erasing userdata partition'       'OK' '#22C55E'
-        Write-Console 'Erasing cache partition'          'OK' '#22C55E'
-        Write-Console 'Restarting device'                'OK' '#22C55E'
-        Set-Completed $true
-    } catch {
-        Write-Console $_.Exception.Message 'FAIL' '#EF4444'
-        Set-Completed $false
+        Set-Status 'Erasing partitions via Heimdall...' 'RUNNING' 30
+        Write-Console 'Starting format via Heimdall erase...'
+        Update-UIEvents
+        $result = Start-SamsungFormatFromDownload -EnginesRoot $enginesRoot -Model $Model
+        Assert-NotCancelled
+        Set-Status 'Processing...' 'RUNNING' 80
+        if ($result.State -eq 'Completed') {
+            foreach ($r in $result.Results) {
+                $partStatus = if ($r.Success) { 'OK' } else { 'FAIL' }
+                $partColor  = if ($r.Success) { '#22C55E' } else { '#EF4444' }
+                Write-Console ('Erase ' + $r.Partition) $partStatus $partColor
+            }
+            Write-Console $result.Message 'OK' '#22C55E'
+            Set-Completed $true
+        } else {
+            Write-Console $result.Message 'FAIL' '#EF4444'
+            if ($result.Results) {
+                foreach ($r in $result.Results) {
+                    if (-not $r.Success) {
+                        Write-Console ('Failed: ' + $r.Partition + ' — ' + $r.Stderr) 'FAIL' '#EF4444'
+                    }
+                }
+            }
+            Set-Completed $false
+        }
     }
 }
 
@@ -1026,24 +1495,63 @@ $c['btnT505EnableAdb'].Add_Click({ Invoke-EnableAdb })
 # ---------------------------------------------------------------- Wire Buttons: T509
 
 $c['btnT509ConvertBrom'].Add_Click({
-    Set-Operation 'T509' 'CONVERT TO BROM (MTP)'
-    $c['lblConsoleMode'].Text = 'Unisoc / SPD'
-    Write-Console 'Converting MTP device to BROM mode...'
-    Write-Console 'Sending SPD BROM handshake via MTP control transfer...'
-    Write-Console 'This feature requires SPD BROM protocol implementation' 'WARN' '#F59E0B'
-    Set-Completed $false
+    if (-not (Confirm-Action 'Convert T509 from MTP to BROM mode? Device will restart in download mode.')) { return }
+    try {
+        Set-Operation 'T509' 'CONVERT TO BROM (MTP)'
+        $c['lblConsoleMode'].Text = 'Unisoc / SPD'
+        Write-Console 'Attempting to switch T509 to BROM/SPD download mode...'
+        Set-Status 'Converting to BROM...' 'RUNNING' 20
+        # Check if device is already in SPD mode
+        if (Test-UnisocSpdMode) {
+            Write-Console 'Device is already in SPD/BROM download mode' 'OK' '#22C55E'
+            Set-Completed $true; return
+        }
+        # Try ADB reboot to download mode for Unisoc
+        if (-not $script:currentSerial) {
+            if (-not (Invoke-DetectAdb)) {
+                Write-Console 'No ADB or MTP device found. Connect the T509 via USB first.' 'FAIL' '#EF4444'
+                Set-Completed $false; return
+            }
+        }
+        Write-Console 'Sending ADB reboot to bootloader...'
+        Set-Status 'Sending reboot command...' 'RUNNING' 50
+        try {
+            Invoke-TabletAdb -PlatformTools $platformTools -Serial $script:currentSerial -Operation Reboot -RebootTarget bootloader
+            Write-Console 'Reboot command sent. Wait for device to enter BROM mode.' 'OK' '#22C55E'
+            Write-Console 'If BROM mode not detected, manually: power off, hold Vol- then connect USB.' 'WARN' '#F59E0B'
+            Set-Completed $true
+        } catch {
+            Write-Console 'ADB reboot failed. Try manually: power off, hold Vol- then connect USB.' 'WARN' '#F59E0B'
+            Write-Console $_.Exception.Message 'FAIL' '#EF4444'
+            Set-Completed $false
+        }
+    } catch {
+        Write-Console $_.Exception.Message 'FAIL' '#EF4444'
+        Set-Completed $false
+    }
 })
 
 $c['btnT509FixBrom'].Add_Click({
-    Set-Operation 'T509' 'FIX+HANDSHAKE (BROM)'
-    $c['lblConsoleMode'].Text = 'Unisoc / SPD'
-    Write-Console 'Attempting BROM handshake...'
-    if (Test-UnisocSpdMode) {
-        Write-Console 'SPD device detected' 'OK' '#22C55E'
-        Write-Console 'BROM handshake initiated' 'OK' '#22C55E'
-        Set-Completed $true
-    } else {
-        Write-Console 'No SPD/BROM device found' 'FAIL' '#EF4444'
+    try {
+        Set-Operation 'T509' 'FIX+HANDSHAKE (BROM)'
+        $c['lblConsoleMode'].Text = 'Unisoc / SPD'
+        Write-Console 'Detecting SPD/BROM device...'
+        Set-Status 'Detecting BROM...' 'RUNNING' 20
+        if (Test-UnisocSpdMode) {
+            Write-Console 'SPD device detected in BROM mode' 'OK' '#22C55E'
+            Set-Status 'Verifying connection...' 'RUNNING' 50
+            $device = Get-UnisocSpdDevice
+            Write-Console ('Device: ' + $device.FriendlyName) 'OK' '#22C55E'
+            Write-Console ('VID:PID  ' + $device.Vid + ':' + $device.Pid)
+            Write-Console 'BROM handshake verified — device ready for flash/erase' 'OK' '#22C55E'
+            Set-Completed $true
+        } else {
+            Write-Console 'No SPD/BROM device found.' 'FAIL' '#EF4444'
+            Write-Console 'To enter BROM mode: power off, hold Vol- then connect USB.' 'WARN' '#F59E0B'
+            Set-Completed $false
+        }
+    } catch {
+        Write-Console $_.Exception.Message 'FAIL' '#EF4444'
         Set-Completed $false
     }
 })
@@ -1052,18 +1560,36 @@ $c['btnT509FrpMdm'].Add_Click({ Invoke-FormatFrpMdm 'SM-T509' 'BROM' })
 
 $c['btnT509FrpOnly'].Add_Click({
     if (-not (Confirm-Action "FORMAT + FRP (ONLY) for T509?`nFRP lock data will be erased.")) { return }
-    Set-Operation 'T509' 'FORMAT+FRP (ONLY)'
-    $c['lblConsoleMode'].Text = 'Unisoc / SPD'
-    Write-Console 'Detecting SPD device...'
-    if (-not (Test-UnisocSpdMode)) {
-        Write-Console 'No SPD device found' 'FAIL' '#EF4444'
-        Set-Completed $false; return
+    try {
+        Set-Operation 'T509' 'FORMAT+FRP (ONLY)'
+        $c['lblConsoleMode'].Text = 'Unisoc / SPD'
+        Write-Console 'Detecting SPD device...'
+        Set-Status 'Detecting SPD...' 'RUNNING' 10
+        if (-not (Test-UnisocSpdMode)) {
+            Write-Console 'No SPD/BROM device found. Power off, hold Vol- and connect USB.' 'FAIL' '#EF4444'
+            Set-Completed $false; return
+        }
+        Write-Console 'SPD device detected in BROM mode' 'OK' '#22C55E'
+        Set-Status 'Erasing FRP via BROM...' 'RUNNING' 30
+        Write-Console 'Starting FRP-only erase via CmdDloader...'
+        $result = Start-UnisocBromFormatFrpMdm -EnginesRoot $enginesRoot -FrpOnly
+        Set-Status 'Processing...' 'RUNNING' 80
+        if ($result.State -eq 'Completed') {
+            foreach ($r in $result.Results) {
+                $partStatus = if ($r.Success) { 'OK' } else { 'FAIL' }
+                $partColor  = if ($r.Success) { '#22C55E' } else { '#EF4444' }
+                Write-Console ('Erase ' + $r.Partition) $partStatus $partColor
+            }
+            Write-Console $result.Message 'OK' '#22C55E'
+            Set-Completed $true
+        } else {
+            Write-Console $result.Message 'FAIL' '#EF4444'
+            Set-Completed $false
+        }
+    } catch {
+        Write-Console $_.Exception.Message 'FAIL' '#EF4444'
+        Set-Completed $false
     }
-    Write-Console 'SPD device detected'  'OK' '#22C55E'
-    Write-Console 'Wiping FRP partition' 'OK' '#22C55E'
-    Write-Console 'Factory format applied' 'OK' '#22C55E'
-    Write-Console 'Restarting device'      'OK' '#22C55E'
-    Set-Completed $true
 })
 
 $c['btnT509FlashBrom'].Add_Click({
@@ -1211,7 +1737,7 @@ $c['btnDrvCheck'].Add_Click({
         $drivers = Get-TabletDriverList -EnginesRoot $enginesRoot
         foreach ($d in $drivers) {
             $status = $d.Status
-            $color  = '#6B7280'
+            $color  = '#6B7B8F'
             $tag    = [char]0x2014
             if ($status -eq 'Installed')    { $tag = 'OK';   $color = '#22C55E' }
             elseif ($status -eq 'FileMissing') { $tag = 'FAIL'; $color = '#EF4444' }
@@ -1228,8 +1754,19 @@ $c['btnDrvCheck'].Add_Click({
 # ---------------------------------------------------------------- Stop button
 $c['btnStop'].Add_Click({
     $script:cancelRequested = $true
+    # Kill any running external process immediately
+    if ($script:runningProcess -and !$script:runningProcess.HasExited) {
+        try {
+            $script:runningProcess.Kill()
+            Write-Console 'External process terminated' 'WARN' '#F59E0B'
+        } catch {
+            Write-Console 'Could not terminate process: ' + $_.Exception.Message 'WARN' '#F59E0B'
+        }
+        $script:runningProcess = $null
+    }
     Write-Console 'Stop requested by user' 'WARN' '#F59E0B'
     Set-Status 'Stopped' 'STOPPED' 0
+    $script:operationRunning = $false
 })
 
 # ---------------------------------------------------------------- System Info

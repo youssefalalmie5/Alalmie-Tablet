@@ -46,13 +46,35 @@ function Invoke-ExternalProcess {
     if ($WorkingDirectory) { $psi.WorkingDirectory = $WorkingDirectory }
 
     $proc = [System.Diagnostics.Process]::Start($psi)
-    $stdout = $proc.StandardOutput.ReadToEnd()
-    $stderr = $proc.StandardError.ReadToEnd()
-    $exited = $proc.WaitForExit($TimeoutSeconds * 1000)
-    if (!$exited) {
-        try { $proc.Kill() } catch {}
-        throw ('Process timed out after ' + $TimeoutSeconds + 's: ' + $Exe)
+    # Store process globally so STOP button can kill it
+    $script:runningProcess = $proc
+
+    # Async read to avoid deadlock (ReadToEnd before WaitForExit blocks if buffer fills)
+    $stdoutTask = $proc.StandardOutput.ReadToEndAsync()
+    $stderrTask = $proc.StandardError.ReadToEndAsync()
+
+    # Polling loop: check timeout + cancellation every 250ms
+    $sw = [System.Diagnostics.Stopwatch]::StartNew()
+    $timeoutMs = $TimeoutSeconds * 1000
+    while (-not $proc.HasExited) {
+        if ($sw.ElapsedMilliseconds -ge $timeoutMs) {
+            try { $proc.Kill() } catch {}
+            $script:runningProcess = $null
+            throw ('Process timed out after ' + $TimeoutSeconds + 's: ' + $Exe)
+        }
+        # Check if GUI requested cancellation
+        if ($script:cancelRequested) {
+            try { $proc.Kill() } catch {}
+            $script:runningProcess = $null
+            throw 'Operation cancelled by user.'
+        }
+        Start-Sleep -Milliseconds 250
     }
+
+    # Process has exited — collect output
+    $stdout = $stdoutTask.GetAwaiter().GetResult()
+    $stderr = $stderrTask.GetAwaiter().GetResult()
+    $script:runningProcess = $null
     [pscustomobject]@{ ExitCode = $proc.ExitCode; Stdout = $stdout; Stderr = $stderr }
 }
 

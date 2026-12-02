@@ -34,7 +34,8 @@ function Invoke-ExternalProcess {
         [Parameter(Mandatory)][string]$Exe,
         [Parameter(Mandatory)][string[]]$Arguments,
         [int]$TimeoutSeconds = 600,
-        [string]$WorkingDirectory
+        [string]$WorkingDirectory,
+        [hashtable]$EngineState
     )
     $psi = New-Object System.Diagnostics.ProcessStartInfo
     $psi.FileName = $Exe
@@ -46,8 +47,8 @@ function Invoke-ExternalProcess {
     if ($WorkingDirectory) { $psi.WorkingDirectory = $WorkingDirectory }
 
     $proc = [System.Diagnostics.Process]::Start($psi)
-    # Store process globally so STOP button can kill it
-    $script:runningProcess = $proc
+    # Store process in shared hashtable so GUI STOP button can reach it across module boundary
+    if ($EngineState) { $EngineState.RunningProcess = $proc }
 
     # Async read to avoid deadlock (ReadToEnd before WaitForExit blocks if buffer fills)
     $stdoutTask = $proc.StandardOutput.ReadToEndAsync()
@@ -59,13 +60,12 @@ function Invoke-ExternalProcess {
     while (-not $proc.HasExited) {
         if ($sw.ElapsedMilliseconds -ge $timeoutMs) {
             try { $proc.Kill() } catch {}
-            $script:runningProcess = $null
+            if ($EngineState) { $EngineState.RunningProcess = $null }
             throw ('Process timed out after ' + $TimeoutSeconds + 's: ' + $Exe)
         }
-        # Check if GUI requested cancellation
-        if ($script:cancelRequested) {
+        if ($EngineState -and $EngineState.CancelRequested) {
             try { $proc.Kill() } catch {}
-            $script:runningProcess = $null
+            $EngineState.RunningProcess = $null
             throw 'Operation cancelled by user.'
         }
         Start-Sleep -Milliseconds 250
@@ -74,7 +74,7 @@ function Invoke-ExternalProcess {
     # Process has exited — collect output
     $stdout = $stdoutTask.GetAwaiter().GetResult()
     $stderr = $stderrTask.GetAwaiter().GetResult()
-    $script:runningProcess = $null
+    if ($EngineState) { $EngineState.RunningProcess = $null }
     [pscustomobject]@{ ExitCode = $proc.ExitCode; Stdout = $stdout; Stderr = $stderr }
 }
 
@@ -184,7 +184,8 @@ function Invoke-QualcommEdlFlash {
     param(
         [Parameter(Mandatory)][string]$FirehosePath,
         [Parameter(Mandatory)][string]$FirmwareDir,
-        [Parameter(Mandatory)][string]$EnginesRoot
+        [Parameter(Mandatory)][string]$EnginesRoot,
+        [hashtable]$EngineState
     )
 
     $edlPy = Resolve-EdlToolPath -EnginesRoot $EnginesRoot
@@ -225,7 +226,7 @@ function Invoke-QualcommEdlFlash {
     }
 
     Write-Verbose ('Running EDL flash from: ' + $FirmwareDir)
-    $result = Invoke-ExternalProcess -Exe $python -Arguments $edlArgs -TimeoutSeconds 1800 -WorkingDirectory $FirmwareDir
+    $result = Invoke-ExternalProcess -Exe $python -Arguments $edlArgs -TimeoutSeconds 1800 -WorkingDirectory $FirmwareDir -EngineState $EngineState
 
     [pscustomobject]@{
         Success  = ($result.ExitCode -eq 0)
@@ -250,7 +251,8 @@ function Start-QualcommEdlFlash {
         [Parameter(Mandatory)][string]$FirmwareDir,
         [Parameter(Mandatory)][string]$EnginesRoot,
         [Parameter(Mandatory)][ValidateSet('SM-T505','SM-X216')][string]$Model,
-        [string]$FirehosePath
+        [string]$FirehosePath,
+        [hashtable]$EngineState
     )
 
     $started = Get-Date
@@ -269,7 +271,7 @@ function Start-QualcommEdlFlash {
         Write-Verbose ('Using firehose: ' + $FirehosePath)
 
         # Step 3: Flash
-        $flashResult = Invoke-QualcommEdlFlash -FirehosePath $FirehosePath -FirmwareDir $FirmwareDir -EnginesRoot $EnginesRoot
+        $flashResult = Invoke-QualcommEdlFlash -FirehosePath $FirehosePath -FirmwareDir $FirmwareDir -EnginesRoot $EnginesRoot -EngineState $EngineState
 
         [pscustomobject]@{
             State    = if ($flashResult.Success) { 'Completed' } else { 'Failed' }
@@ -316,7 +318,8 @@ function Invoke-QualcommEdlErase {
         [Parameter(Mandatory)][string[]]$Partitions,
         [Parameter(Mandatory)][string]$EnginesRoot,
         [string]$FirehosePath,
-        [string]$Model
+        [string]$Model,
+        [hashtable]$EngineState
     )
 
     $edlPy  = Resolve-EdlToolPath -EnginesRoot $EnginesRoot
@@ -345,7 +348,7 @@ function Invoke-QualcommEdlErase {
             '--memory', 'emmc'
         )
 
-        $result = Invoke-ExternalProcess -Exe $python -Arguments $eraseArgs -TimeoutSeconds 120 -WorkingDirectory $edlDir
+        $result = Invoke-ExternalProcess -Exe $python -Arguments $eraseArgs -TimeoutSeconds 120 -WorkingDirectory $edlDir -EngineState $EngineState
 
         $results += [pscustomobject]@{
             Partition = $part
@@ -383,7 +386,8 @@ function Start-QualcommEdlFormatFrpMdm {
     param(
         [Parameter(Mandatory)][string]$EnginesRoot,
         [Parameter(Mandatory)][ValidateSet('SM-T505','SM-X216')][string]$Model,
-        [string]$FirehosePath
+        [string]$FirehosePath,
+        [hashtable]$EngineState
     )
 
     $started = Get-Date
@@ -396,7 +400,7 @@ function Start-QualcommEdlFormatFrpMdm {
         # FRP + MDM + factory reset partitions
         $partitions = @('frp', 'persist', 'misc', 'userdata', 'cache', 'metadata')
 
-        $eraseResult = Invoke-QualcommEdlErase -Partitions $partitions -EnginesRoot $EnginesRoot -FirehosePath $FirehosePath -Model $Model
+        $eraseResult = Invoke-QualcommEdlErase -Partitions $partitions -EnginesRoot $EnginesRoot -FirehosePath $FirehosePath -Model $Model -EngineState $EngineState
 
         # Reboot device after erase — edl.py reset command
         if ($eraseResult.Success) {
@@ -405,7 +409,7 @@ function Start-QualcommEdlFormatFrpMdm {
             $edlDir = Split-Path $edlPy -Parent
             $rebootArgs = @($edlPy, 'reset', '--memory', 'emmc')
             try {
-                Invoke-ExternalProcess -Exe $python -Arguments $rebootArgs -TimeoutSeconds 30 -WorkingDirectory $edlDir | Out-Null
+                Invoke-ExternalProcess -Exe $python -Arguments $rebootArgs -TimeoutSeconds 30 -WorkingDirectory $edlDir -EngineState $EngineState | Out-Null
             } catch {
                 Write-Verbose ('Reboot command failed (device may have already disconnected): ' + $_.Exception.Message)
             }

@@ -687,6 +687,12 @@ $script:opStartTime       = $null
 $script:runningProcess    = $null    # Track external process for cancellation
 $script:operationRunning  = $false   # Prevent concurrent operations
 
+# Shared state hashtable passed to flash modules (solves $script: scope isolation between .ps1 and .psm1)
+$script:engineState = @{
+    CancelRequested = $false
+    RunningProcess  = $null
+}
+
 # ---------------------------------------------------------------- Console Helpers
 
 function Write-Console {
@@ -776,6 +782,9 @@ function Invoke-BackgroundOperation {
 
     Set-Operation $Model $Title
     $script:operationRunning = $true
+    $script:cancelRequested = $false
+    $script:engineState.CancelRequested = $false
+    $script:engineState.RunningProcess = $null
 
     # Disable all action buttons during operation
     $c['btnStop'].IsEnabled = $true
@@ -792,6 +801,8 @@ function Invoke-BackgroundOperation {
     } finally {
         $script:operationRunning = $false
         $script:runningProcess = $null
+        $script:engineState.RunningProcess = $null
+        $script:engineState.CancelRequested = $false
     }
 }
 
@@ -1262,7 +1273,7 @@ function Invoke-FlashEdl {
         Set-Status 'Flashing firmware...' 'RUNNING' 30
         Write-Console 'Scanning storage...'
         Update-UIEvents
-        $result = Start-QualcommEdlFlash -FirmwareDir $fwDir -EnginesRoot $enginesRoot -Model $Model
+        $result = Start-QualcommEdlFlash -FirmwareDir $fwDir -EnginesRoot $enginesRoot -Model $Model -EngineState $script:engineState
         Assert-NotCancelled
         if ($result.State -eq 'Completed') {
             Write-Console 'Flash completed successfully' 'OK' '#22C55E'
@@ -1296,7 +1307,7 @@ function Invoke-FormatFrpMdm {
             Set-Status 'Erasing partitions via EDL...' 'RUNNING' 30
             Write-Console 'Starting Format+FRP+MDM via bkerler/edl...'
             Update-UIEvents
-            $result = Start-QualcommEdlFormatFrpMdm -EnginesRoot $enginesRoot -Model $Model
+            $result = Start-QualcommEdlFormatFrpMdm -EnginesRoot $enginesRoot -Model $Model -EngineState $script:engineState
             Assert-NotCancelled
             Set-Status 'Processing...' 'RUNNING' 80
             if ($result.State -eq 'Completed') {
@@ -1330,7 +1341,7 @@ function Invoke-FormatFrpMdm {
             Set-Status 'Erasing partitions via BROM...' 'RUNNING' 30
             Write-Console 'Starting Format+FRP+MDM via CmdDloader...'
             Update-UIEvents
-            $result = Start-UnisocBromFormatFrpMdm -EnginesRoot $enginesRoot
+            $result = Start-UnisocBromFormatFrpMdm -EnginesRoot $enginesRoot -EngineState $script:engineState
             Assert-NotCancelled
             Set-Status 'Processing...' 'RUNNING' 80
             if ($result.State -eq 'Completed') {
@@ -1374,7 +1385,7 @@ function Invoke-FormatFromDownload {
         Set-Status 'Erasing partitions via Heimdall...' 'RUNNING' 30
         Write-Console 'Starting format via Heimdall erase...'
         Update-UIEvents
-        $result = Start-SamsungFormatFromDownload -EnginesRoot $enginesRoot -Model $Model
+        $result = Start-SamsungFormatFromDownload -EnginesRoot $enginesRoot -Model $Model -EngineState $script:engineState
         Assert-NotCancelled
         Set-Status 'Processing...' 'RUNNING' 80
         if ($result.State -eq 'Completed') {
@@ -1572,7 +1583,7 @@ $c['btnT509FrpOnly'].Add_Click({
         Write-Console 'SPD device detected in BROM mode' 'OK' '#22C55E'
         Set-Status 'Erasing FRP via BROM...' 'RUNNING' 30
         Write-Console 'Starting FRP-only erase via CmdDloader...'
-        $result = Start-UnisocBromFormatFrpMdm -EnginesRoot $enginesRoot -FrpOnly
+        $result = Start-UnisocBromFormatFrpMdm -EnginesRoot $enginesRoot -FrpOnly -EngineState $script:engineState
         Set-Status 'Processing...' 'RUNNING' 80
         if ($result.State -eq 'Completed') {
             foreach ($r in $result.Results) {
@@ -1601,7 +1612,7 @@ $c['btnT509FlashBrom'].Add_Click({
     try {
         Write-Console 'Starting SPD flash...'
         Set-Status 'Flashing T509...' 'RUNNING' 20
-        $result = Start-UnisocFlash -PacPath $pac -EnginesRoot $enginesRoot
+        $result = Start-UnisocFlash -PacPath $pac -EnginesRoot $enginesRoot -EngineState $script:engineState
         $ok = $result.State -eq 'Completed'
         Write-Console $result.Message $(if ($ok) { 'OK' } else { 'FAIL' }) $(if ($ok) { '#22C55E' } else { '#EF4444' })
         Set-Completed $ok
@@ -1754,16 +1765,21 @@ $c['btnDrvCheck'].Add_Click({
 # ---------------------------------------------------------------- Stop button
 $c['btnStop'].Add_Click({
     $script:cancelRequested = $true
-    # Kill any running external process immediately
-    if ($script:runningProcess -and !$script:runningProcess.HasExited) {
+    # Signal cancellation to flash modules via shared hashtable
+    $script:engineState.CancelRequested = $true
+    # Kill any running external process immediately (from shared state or local)
+    $proc = $script:engineState.RunningProcess
+    if (-not $proc) { $proc = $script:runningProcess }
+    if ($proc -and !$proc.HasExited) {
         try {
-            $script:runningProcess.Kill()
+            $proc.Kill()
             Write-Console 'External process terminated' 'WARN' '#F59E0B'
         } catch {
             Write-Console 'Could not terminate process: ' + $_.Exception.Message 'WARN' '#F59E0B'
         }
-        $script:runningProcess = $null
     }
+    $script:engineState.RunningProcess = $null
+    $script:runningProcess = $null
     Write-Console 'Stop requested by user' 'WARN' '#F59E0B'
     Set-Status 'Stopped' 'STOPPED' 0
     $script:operationRunning = $false

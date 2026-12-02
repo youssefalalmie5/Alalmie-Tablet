@@ -39,7 +39,8 @@ function Invoke-ExternalProcess {
         [Parameter(Mandatory)][string]$Exe,
         [Parameter(Mandatory)][string[]]$Arguments,
         [int]$TimeoutSeconds = 600,
-        [string]$WorkingDirectory
+        [string]$WorkingDirectory,
+        [hashtable]$EngineState
     )
     $psi = New-Object System.Diagnostics.ProcessStartInfo
     $psi.FileName = $Exe
@@ -51,8 +52,8 @@ function Invoke-ExternalProcess {
     if ($WorkingDirectory) { $psi.WorkingDirectory = $WorkingDirectory }
 
     $proc = [System.Diagnostics.Process]::Start($psi)
-    # Store process globally so STOP button can kill it
-    $script:runningProcess = $proc
+    # Store process in shared hashtable so GUI STOP button can reach it across module boundary
+    if ($EngineState) { $EngineState.RunningProcess = $proc }
 
     # Async read to avoid deadlock (ReadToEnd before WaitForExit blocks if buffer fills)
     $stdoutTask = $proc.StandardOutput.ReadToEndAsync()
@@ -64,13 +65,12 @@ function Invoke-ExternalProcess {
     while (-not $proc.HasExited) {
         if ($sw.ElapsedMilliseconds -ge $timeoutMs) {
             try { $proc.Kill() } catch {}
-            $script:runningProcess = $null
+            if ($EngineState) { $EngineState.RunningProcess = $null }
             throw ('Process timed out after ' + $TimeoutSeconds + 's: ' + $Exe)
         }
-        # Check if GUI requested cancellation
-        if ($script:cancelRequested) {
+        if ($EngineState -and $EngineState.CancelRequested) {
             try { $proc.Kill() } catch {}
-            $script:runningProcess = $null
+            $EngineState.RunningProcess = $null
             throw 'Operation cancelled by user.'
         }
         Start-Sleep -Milliseconds 250
@@ -79,7 +79,7 @@ function Invoke-ExternalProcess {
     # Process has exited — collect output
     $stdout = $stdoutTask.GetAwaiter().GetResult()
     $stderr = $stderrTask.GetAwaiter().GetResult()
-    $script:runningProcess = $null
+    if ($EngineState) { $EngineState.RunningProcess = $null }
     [pscustomobject]@{ ExitCode = $proc.ExitCode; Stdout = $stdout; Stderr = $stderr }
 }
 
@@ -167,7 +167,8 @@ function Invoke-UnisocCmdFlash {
     [CmdletBinding()]
     param(
         [Parameter(Mandatory)][string]$PacPath,
-        [Parameter(Mandatory)][string]$EnginesRoot
+        [Parameter(Mandatory)][string]$EnginesRoot,
+        [hashtable]$EngineState
     )
 
     $cmdDloader = Resolve-CmdDloaderPath -EnginesRoot $EnginesRoot
@@ -185,7 +186,7 @@ function Invoke-UnisocCmdFlash {
     # CmdDloader command-line syntax:
     # CmdDloader.exe -pac <path.pac>
     $workDir = Split-Path $cmdDloader -Parent
-    $result = Invoke-ExternalProcess -Exe $cmdDloader -Arguments @('-pac', $PacPath) -TimeoutSeconds 1800 -WorkingDirectory $workDir
+    $result = Invoke-ExternalProcess -Exe $cmdDloader -Arguments @('-pac', $PacPath) -TimeoutSeconds 1800 -WorkingDirectory $workDir -EngineState $EngineState
 
     [pscustomobject]@{
         Success  = ($result.ExitCode -eq 0)
@@ -244,7 +245,8 @@ function Start-UnisocFlash {
     param(
         [Parameter(Mandatory)][string]$PacPath,
         [Parameter(Mandatory)][string]$EnginesRoot,
-        [switch]$UseGui
+        [switch]$UseGui,
+        [hashtable]$EngineState
     )
 
     $started = Get-Date
@@ -271,7 +273,7 @@ function Start-UnisocFlash {
                 Finished = Get-Date
             }
         } else {
-            $flashResult = Invoke-UnisocCmdFlash -PacPath $PacPath -EnginesRoot $EnginesRoot
+            $flashResult = Invoke-UnisocCmdFlash -PacPath $PacPath -EnginesRoot $EnginesRoot -EngineState $EngineState
             [pscustomobject]@{
                 State   = if ($flashResult.Success) { 'Completed' } else { 'Failed' }
                 Model   = 'SM-T509'
@@ -314,7 +316,8 @@ function Invoke-UnisocBromErase {
     [CmdletBinding()]
     param(
         [Parameter(Mandatory)][string[]]$Partitions,
-        [Parameter(Mandatory)][string]$EnginesRoot
+        [Parameter(Mandatory)][string]$EnginesRoot,
+        [hashtable]$EngineState
     )
 
     $cmdDloader = Resolve-CmdDloaderPath -EnginesRoot $EnginesRoot
@@ -331,7 +334,7 @@ function Invoke-UnisocBromErase {
 
         # CmdDloader.exe -erase <partition>
         $eraseArgs = @('-erase', $part)
-        $result = Invoke-ExternalProcess -Exe $cmdDloader -Arguments $eraseArgs -TimeoutSeconds 120 -WorkingDirectory $workDir
+        $result = Invoke-ExternalProcess -Exe $cmdDloader -Arguments $eraseArgs -TimeoutSeconds 120 -WorkingDirectory $workDir -EngineState $EngineState
 
         $results += [pscustomobject]@{
             Partition = $part
@@ -367,7 +370,8 @@ function Start-UnisocBromFormatFrpMdm {
     [CmdletBinding()]
     param(
         [Parameter(Mandatory)][string]$EnginesRoot,
-        [switch]$FrpOnly
+        [switch]$FrpOnly,
+        [hashtable]$EngineState
     )
 
     $started = Get-Date
@@ -384,14 +388,14 @@ function Start-UnisocBromFormatFrpMdm {
             $partitions = @('frp', 'persist', 'misc', 'userdata', 'cache', 'metadata')
         }
 
-        $eraseResult = Invoke-UnisocBromErase -Partitions $partitions -EnginesRoot $EnginesRoot
+        $eraseResult = Invoke-UnisocBromErase -Partitions $partitions -EnginesRoot $EnginesRoot -EngineState $EngineState
 
         # Try to reboot the device after erase
         if ($eraseResult.Success) {
             try {
                 $cmdDloader = Resolve-CmdDloaderPath -EnginesRoot $EnginesRoot
                 $workDir = Split-Path $cmdDloader -Parent
-                Invoke-ExternalProcess -Exe $cmdDloader -Arguments @('-reset') -TimeoutSeconds 30 -WorkingDirectory $workDir | Out-Null
+                Invoke-ExternalProcess -Exe $cmdDloader -Arguments @('-reset') -TimeoutSeconds 30 -WorkingDirectory $workDir -EngineState $EngineState | Out-Null
             } catch {
                 Write-Verbose ('Reboot failed (device may have disconnected): ' + $_.Exception.Message)
             }

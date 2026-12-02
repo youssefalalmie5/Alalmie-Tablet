@@ -29,7 +29,8 @@ function Invoke-ExternalTool {
     param(
         [Parameter(Mandatory)][string]$Exe,
         [Parameter(Mandatory)][string[]]$Arguments,
-        [int]$TimeoutSeconds = 600
+        [int]$TimeoutSeconds = 600,
+        [hashtable]$EngineState
     )
     $psi = New-Object System.Diagnostics.ProcessStartInfo
     $psi.FileName = $Exe
@@ -40,8 +41,8 @@ function Invoke-ExternalTool {
     $psi.CreateNoWindow = $true
 
     $proc = [System.Diagnostics.Process]::Start($psi)
-    # Store process globally so STOP button can kill it
-    $script:runningProcess = $proc
+    # Store process in shared hashtable so GUI STOP button can reach it across module boundary
+    if ($EngineState) { $EngineState.RunningProcess = $proc }
 
     # Async read to avoid deadlock (ReadToEnd before WaitForExit blocks if buffer fills)
     $stdoutTask = $proc.StandardOutput.ReadToEndAsync()
@@ -53,13 +54,12 @@ function Invoke-ExternalTool {
     while (-not $proc.HasExited) {
         if ($sw.ElapsedMilliseconds -ge $timeoutMs) {
             try { $proc.Kill() } catch {}
-            $script:runningProcess = $null
+            if ($EngineState) { $EngineState.RunningProcess = $null }
             throw ('Process timed out after ' + $TimeoutSeconds + 's: ' + $Exe)
         }
-        # Check if GUI requested cancellation
-        if ($script:cancelRequested) {
+        if ($EngineState -and $EngineState.CancelRequested) {
             try { $proc.Kill() } catch {}
-            $script:runningProcess = $null
+            $EngineState.RunningProcess = $null
             throw 'Operation cancelled by user.'
         }
         Start-Sleep -Milliseconds 250
@@ -68,7 +68,7 @@ function Invoke-ExternalTool {
     # Process has exited — collect output
     $stdout = $stdoutTask.GetAwaiter().GetResult()
     $stderr = $stderrTask.GetAwaiter().GetResult()
-    $script:runningProcess = $null
+    if ($EngineState) { $EngineState.RunningProcess = $null }
     [pscustomobject]@{
         ExitCode = $proc.ExitCode
         Stdout   = $stdout
@@ -92,7 +92,8 @@ function Expand-SamsungFirmware {
     param(
         [Parameter(Mandatory)][string]$FirmwarePath,
         [Parameter(Mandatory)][string]$OutputDir,
-        [Parameter(Mandatory)][string]$EnginesRoot
+        [Parameter(Mandatory)][string]$EnginesRoot,
+        [hashtable]$EngineState
     )
 
     if (!(Test-Path -LiteralPath $FirmwarePath -PathType Leaf)) {
@@ -112,7 +113,7 @@ function Expand-SamsungFirmware {
     }
 
     Write-Verbose ('Extracting: ' + $FirmwarePath)
-    $result = Invoke-ExternalTool -Exe $sevenZa -Arguments @('x', '-y', "-o$OutputDir", $FirmwarePath)
+    $result = Invoke-ExternalTool -Exe $sevenZa -Arguments @('x', '-y', "-o$OutputDir", $FirmwarePath) -EngineState $EngineState
     if ($result.ExitCode -ne 0) {
         throw ('Extraction failed (exit ' + $result.ExitCode + '): ' + $result.Stderr)
     }
@@ -121,7 +122,7 @@ function Expand-SamsungFirmware {
     $innerTars = @(Get-ChildItem -Path $OutputDir -Filter '*.tar' -File -ErrorAction SilentlyContinue)
     foreach ($innerTar in $innerTars) {
         Write-Verbose ('Extracting inner tar: ' + $innerTar.Name)
-        $innerResult = Invoke-ExternalTool -Exe $sevenZa -Arguments @('x', '-y', "-o$OutputDir", $innerTar.FullName)
+        $innerResult = Invoke-ExternalTool -Exe $sevenZa -Arguments @('x', '-y', "-o$OutputDir", $innerTar.FullName) -EngineState $EngineState
         if ($innerResult.ExitCode -eq 0) {
             Remove-Item -LiteralPath $innerTar.FullName -Force -ErrorAction SilentlyContinue
         }
@@ -132,7 +133,7 @@ function Expand-SamsungFirmware {
     foreach ($lz4File in $lz4Files) {
         Write-Verbose ('Decompressing: ' + $lz4File.Name)
         $decompressed = Join-Path $OutputDir ($lz4File.BaseName)
-        $decResult = Invoke-ExternalTool -Exe $lz4 -Arguments @('-d', '-f', $lz4File.FullName, $decompressed)
+        $decResult = Invoke-ExternalTool -Exe $lz4 -Arguments @('-d', '-f', $lz4File.FullName, $decompressed) -EngineState $EngineState
         if ($decResult.ExitCode -ne 0) {
             throw ('LZ4 decompression failed for ' + $lz4File.Name + ': ' + $decResult.Stderr)
         }
@@ -218,10 +219,11 @@ Boolean — $true if device detected, $false otherwise.
 function Test-SamsungDownloadMode {
     [CmdletBinding()]
     param(
-        [Parameter(Mandatory)][string]$EnginesRoot
+        [Parameter(Mandatory)][string]$EnginesRoot,
+        [hashtable]$EngineState
     )
     $heimdall = Resolve-HeimdallPath -EnginesRoot $EnginesRoot
-    $result = Invoke-ExternalTool -Exe $heimdall -Arguments @('detect') -TimeoutSeconds 15
+    $result = Invoke-ExternalTool -Exe $heimdall -Arguments @('detect') -TimeoutSeconds 15 -EngineState $EngineState
     $result.ExitCode -eq 0
 }
 
@@ -233,10 +235,11 @@ function Get-SamsungPit {
     [CmdletBinding()]
     param(
         [Parameter(Mandatory)][string]$EnginesRoot,
-        [Parameter(Mandatory)][string]$OutputPath
+        [Parameter(Mandatory)][string]$OutputPath,
+        [hashtable]$EngineState
     )
     $heimdall = Resolve-HeimdallPath -EnginesRoot $EnginesRoot
-    $result = Invoke-ExternalTool -Exe $heimdall -Arguments @('download-pit', '--output', $OutputPath) -TimeoutSeconds 30
+    $result = Invoke-ExternalTool -Exe $heimdall -Arguments @('download-pit', '--output', $OutputPath) -TimeoutSeconds 30 -EngineState $EngineState
     if ($result.ExitCode -ne 0) {
         throw ('PIT download failed: ' + $result.Stderr)
     }
@@ -251,10 +254,11 @@ function Show-SamsungPit {
     [CmdletBinding()]
     param(
         [Parameter(Mandatory)][string]$EnginesRoot,
-        [Parameter(Mandatory)][string]$PitPath
+        [Parameter(Mandatory)][string]$PitPath,
+        [hashtable]$EngineState
     )
     $heimdall = Resolve-HeimdallPath -EnginesRoot $EnginesRoot
-    $result = Invoke-ExternalTool -Exe $heimdall -Arguments @('print-pit', '--file', $PitPath) -TimeoutSeconds 15
+    $result = Invoke-ExternalTool -Exe $heimdall -Arguments @('print-pit', '--file', $PitPath) -TimeoutSeconds 15 -EngineState $EngineState
     if ($result.ExitCode -ne 0) {
         throw ('PIT print failed: ' + $result.Stderr)
     }
@@ -286,13 +290,14 @@ function Invoke-SamsungHeimdallFlash {
         [Parameter(Mandatory)][string]$EnginesRoot,
         [Parameter(Mandatory)][string]$Model,
         [switch]$NoReboot,
-        [string[]]$PartitionFilter
+        [string[]]$PartitionFilter,
+        [hashtable]$EngineState
     )
 
     $heimdall = Resolve-HeimdallPath -EnginesRoot $EnginesRoot
 
     # Verify device is in Download Mode
-    if (!(Test-SamsungDownloadMode -EnginesRoot $EnginesRoot)) {
+    if (!(Test-SamsungDownloadMode -EnginesRoot $EnginesRoot -EngineState $EngineState)) {
         throw 'No Samsung device detected in Download Mode. Connect the tablet and enter Download Mode first.'
     }
 
@@ -321,7 +326,7 @@ function Invoke-SamsungHeimdallFlash {
     if (!$NoReboot) { $flashArgs += '--no-reboot' }  # Heimdall reboots by default; --no-reboot to prevent
 
     Write-Verbose ('Flashing ' + $matchCount + ' partitions via Heimdall...')
-    $result = Invoke-ExternalTool -Exe $heimdall -Arguments $flashArgs -TimeoutSeconds 1800
+    $result = Invoke-ExternalTool -Exe $heimdall -Arguments $flashArgs -TimeoutSeconds 1800 -EngineState $EngineState
 
     [pscustomobject]@{
         Success        = ($result.ExitCode -eq 0)
@@ -350,7 +355,8 @@ function Start-SamsungFlash {
         [Parameter(Mandatory)][ValidateSet('SM-T505','SM-X216')][string]$Model,
         [string]$WorkDir,
         [switch]$NoReboot,
-        [string[]]$PartitionFilter
+        [string[]]$PartitionFilter,
+        [hashtable]$EngineState
     )
 
     $started = Get-Date
@@ -368,14 +374,14 @@ function Start-SamsungFlash {
                 throw ('Firmware file not found: ' + $fw)
             }
             Write-Verbose ('Extracting: ' + (Split-Path $fw -Leaf))
-            $images = @(Expand-SamsungFirmware -FirmwarePath $fw -OutputDir $WorkDir -EnginesRoot $EnginesRoot)
+            $images = @(Expand-SamsungFirmware -FirmwarePath $fw -OutputDir $WorkDir -EnginesRoot $EnginesRoot -EngineState $EngineState)
             $allImages += $images
         }
 
         Write-Verbose ('Total images extracted: ' + $allImages.Count)
 
         # Step 2: Flash via Heimdall
-        $flashResult = Invoke-SamsungHeimdallFlash -FirmwareDir $WorkDir -EnginesRoot $EnginesRoot -Model $Model -NoReboot:$NoReboot -PartitionFilter $PartitionFilter
+        $flashResult = Invoke-SamsungHeimdallFlash -FirmwareDir $WorkDir -EnginesRoot $EnginesRoot -Model $Model -NoReboot:$NoReboot -PartitionFilter $PartitionFilter -EngineState $EngineState
 
         [pscustomobject]@{
             State          = if ($flashResult.Success) { 'Completed' } else { 'Failed' }
@@ -423,13 +429,14 @@ function Invoke-SamsungHeimdallErase {
     param(
         [Parameter(Mandatory)][string[]]$Partitions,
         [Parameter(Mandatory)][string]$EnginesRoot,
-        [switch]$NoReboot
+        [switch]$NoReboot,
+        [hashtable]$EngineState
     )
 
     $heimdall = Resolve-HeimdallPath -EnginesRoot $EnginesRoot
 
     # Verify device is in Download Mode
-    if (!(Test-SamsungDownloadMode -EnginesRoot $EnginesRoot)) {
+    if (!(Test-SamsungDownloadMode -EnginesRoot $EnginesRoot -EngineState $EngineState)) {
         throw 'No Samsung device detected in Download Mode. Enter Download Mode first.'
     }
 
@@ -448,7 +455,7 @@ function Invoke-SamsungHeimdallErase {
             Write-Verbose ('Erasing partition: ' + $part)
 
             $eraseArgs = @('flash', ('--' + $part), $emptyFile, '--no-reboot')
-            $result = Invoke-ExternalTool -Exe $heimdall -Arguments $eraseArgs -TimeoutSeconds 120
+            $result = Invoke-ExternalTool -Exe $heimdall -Arguments $eraseArgs -TimeoutSeconds 120 -EngineState $EngineState
 
             $results += [pscustomobject]@{
                 Partition = $part
@@ -466,7 +473,7 @@ function Invoke-SamsungHeimdallErase {
         # Reboot device if requested
         if (!$NoReboot) {
             Write-Verbose 'Rebooting device after erase...'
-            $rebootResult = Invoke-ExternalTool -Exe $heimdall -Arguments @('close-pc-screen') -TimeoutSeconds 30
+            $rebootResult = Invoke-ExternalTool -Exe $heimdall -Arguments @('close-pc-screen') -TimeoutSeconds 30 -EngineState $EngineState
             # close-pc-screen triggers reboot on Samsung devices
         }
 
@@ -496,13 +503,14 @@ function Start-SamsungFormatFromDownload {
     param(
         [Parameter(Mandatory)][string]$EnginesRoot,
         [Parameter(Mandatory)][ValidateSet('SM-T505','SM-X216')][string]$Model,
-        [switch]$NoReboot
+        [switch]$NoReboot,
+        [hashtable]$EngineState
     )
 
     $started = Get-Date
 
     try {
-        if (!(Test-SamsungDownloadMode -EnginesRoot $EnginesRoot)) {
+        if (!(Test-SamsungDownloadMode -EnginesRoot $EnginesRoot -EngineState $EngineState)) {
             throw 'No Samsung device in Download Mode. Enter Download Mode first.'
         }
 
@@ -512,7 +520,7 @@ function Start-SamsungFormatFromDownload {
             $partitions = @('USERDATA')
         }
 
-        $eraseResult = Invoke-SamsungHeimdallErase -Partitions $partitions -EnginesRoot $EnginesRoot -NoReboot:$NoReboot
+        $eraseResult = Invoke-SamsungHeimdallErase -Partitions $partitions -EnginesRoot $EnginesRoot -NoReboot:$NoReboot -EngineState $EngineState
 
         [pscustomobject]@{
             State      = if ($eraseResult.Success) { 'Completed' } else { 'Failed' }

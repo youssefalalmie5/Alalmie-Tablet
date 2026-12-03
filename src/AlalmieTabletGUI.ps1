@@ -36,15 +36,22 @@ Import-Module (Join-Path $scriptRoot 'Drivers\DriverInstaller.psm1') -Force
         Width="1100" Height="750"
         MinWidth="960" MinHeight="650"
         WindowStartupLocation="CenterScreen"
-        Background="#0A0E1A"
-        FontFamily="Segoe UI"
+        FontFamily="Segoe UI Variable, Segoe UI, Helvetica Neue"
         AllowsTransparency="False"
         WindowStyle="SingleBorderWindow">
+    <Window.Background>
+        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#08090E" Offset="0"/>
+            <GradientStop Color="#0D1017" Offset="0.4"/>
+            <GradientStop Color="#0A0D16" Offset="0.7"/>
+            <GradientStop Color="#070A10" Offset="1"/>
+        </LinearGradientBrush>
+    </Window.Background>
 
     <Window.Resources>
         <!-- Liquid Glass Tool Button -->
         <Style x:Key="ToolButton" TargetType="Button">
-            <Setter Property="Foreground" Value="#C8CDD5"/>
+            <Setter Property="Foreground" Value="#D0D5DD"/>
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="FontWeight" Value="Medium"/>
             <Setter Property="Width" Value="195"/>
@@ -57,53 +64,63 @@ Import-Module (Join-Path $scriptRoot 'Drivers\DriverInstaller.psm1') -Force
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="OuterBorder" CornerRadius="10" BorderThickness="1" Padding="{TemplateBinding Padding}">
+                        <Border x:Name="OuterBorder" CornerRadius="12" BorderThickness="1" Padding="{TemplateBinding Padding}">
                             <Border.Background>
-                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                    <GradientStop Color="#18223A" Offset="0"/>
-                                    <GradientStop Color="#0E1525" Offset="1"/>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="0.3,1">
+                                    <GradientStop Color="#161E30" Offset="0"/>
+                                    <GradientStop Color="#101828" Offset="0.5"/>
+                                    <GradientStop Color="#0D1420" Offset="1"/>
                                 </LinearGradientBrush>
                             </Border.Background>
                             <Border.BorderBrush>
                                 <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                    <GradientStop Color="#2A3A5A" Offset="0"/>
-                                    <GradientStop Color="#141E30" Offset="1"/>
+                                    <GradientStop Color="#28374F" Offset="0"/>
+                                    <GradientStop Color="#161E2E" Offset="0.5"/>
+                                    <GradientStop Color="#101828" Offset="1"/>
                                 </LinearGradientBrush>
                             </Border.BorderBrush>
-                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                              VerticalAlignment="Center"/>
+                            <Grid>
+                                <!-- Top light reflection line -->
+                                <Border CornerRadius="11,11,0,0" Height="1" VerticalAlignment="Top" Margin="-1,-1,-1,0"
+                                        IsHitTestVisible="False" Opacity="0.08" Background="White"/>
+                                <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                  VerticalAlignment="Center"/>
+                            </Grid>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="OuterBorder" Property="BorderBrush">
                                     <Setter.Value>
                                         <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                            <GradientStop Color="#60A5FA" Offset="0"/>
-                                            <GradientStop Color="#A78BFA" Offset="1"/>
+                                            <GradientStop Color="#4A90D9" Offset="0"/>
+                                            <GradientStop Color="#7C6BC4" Offset="1"/>
                                         </LinearGradientBrush>
                                     </Setter.Value>
                                 </Setter>
                                 <Setter TargetName="OuterBorder" Property="Background">
                                     <Setter.Value>
-                                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                            <GradientStop Color="#1E2D50" Offset="0"/>
-                                            <GradientStop Color="#141E35" Offset="1"/>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="0.3,1">
+                                            <GradientStop Color="#1C2A45" Offset="0"/>
+                                            <GradientStop Color="#141F38" Offset="0.5"/>
+                                            <GradientStop Color="#101828" Offset="1"/>
                                         </LinearGradientBrush>
                                     </Setter.Value>
                                 </Setter>
+                                <Setter Property="Foreground" Value="#E8ECF2"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="OuterBorder" Property="Background">
                                     <Setter.Value>
                                         <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                            <GradientStop Color="#243558" Offset="0"/>
-                                            <GradientStop Color="#1A2640" Offset="1"/>
+                                            <GradientStop Color="#0E1525" Offset="0"/>
+                                            <GradientStop Color="#0A1018" Offset="1"/>
                                         </LinearGradientBrush>
                                     </Setter.Value>
                                 </Setter>
+                                <Setter TargetName="OuterBorder" Property="BorderBrush" Value="#1A2438"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
-                                <Setter Property="Opacity" Value="0.4"/>
+                                <Setter Property="Opacity" Value="0.35"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -111,9 +128,9 @@ Import-Module (Join-Path $scriptRoot 'Drivers\DriverInstaller.psm1') -Force
             </Setter>
         </Style>
 
-        <!-- Liquid Glass Accent Button (Remove MDM) — gradient blue-purple glow -->
+        <!-- Liquid Glass Accent Button (Remove MDM) — glass with accent glow -->
         <Style x:Key="OrangeButton" TargetType="Button">
-            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Foreground" Value="#E8ECF2"/>
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Width" Value="195"/>
@@ -126,45 +143,62 @@ Import-Module (Join-Path $scriptRoot 'Drivers\DriverInstaller.psm1') -Force
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="AccentBorder" CornerRadius="10" BorderThickness="1" Padding="{TemplateBinding Padding}">
+                        <Border x:Name="AccentBorder" CornerRadius="12" BorderThickness="1" Padding="{TemplateBinding Padding}">
                             <Border.Background>
                                 <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                    <GradientStop Color="#1A2E5A" Offset="0"/>
-                                    <GradientStop Color="#1E2255" Offset="1"/>
+                                    <GradientStop Color="#182850" Offset="0"/>
+                                    <GradientStop Color="#141E40" Offset="0.5"/>
+                                    <GradientStop Color="#161838" Offset="1"/>
                                 </LinearGradientBrush>
                             </Border.Background>
                             <Border.BorderBrush>
                                 <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                    <GradientStop Color="#60A5FA" Offset="0"/>
-                                    <GradientStop Color="#A78BFA" Offset="1"/>
+                                    <GradientStop Color="#4A90D9" Offset="0"/>
+                                    <GradientStop Color="#7C6BC4" Offset="0.5"/>
+                                    <GradientStop Color="#4A6AAA" Offset="1"/>
                                 </LinearGradientBrush>
                             </Border.BorderBrush>
-                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                              VerticalAlignment="Center"/>
+                            <Grid>
+                                <Border CornerRadius="11,11,0,0" Height="1" VerticalAlignment="Top" Margin="-1,-1,-1,0"
+                                        IsHitTestVisible="False" Opacity="0.12" Background="White"/>
+                                <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                  VerticalAlignment="Center"/>
+                            </Grid>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="AccentBorder" Property="Background">
                                     <Setter.Value>
                                         <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                            <GradientStop Color="#243A6E" Offset="0"/>
-                                            <GradientStop Color="#2A2D65" Offset="1"/>
+                                            <GradientStop Color="#203460" Offset="0"/>
+                                            <GradientStop Color="#1C2850" Offset="0.5"/>
+                                            <GradientStop Color="#1E2248" Offset="1"/>
                                         </LinearGradientBrush>
                                     </Setter.Value>
                                 </Setter>
+                                <Setter TargetName="AccentBorder" Property="BorderBrush">
+                                    <Setter.Value>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                            <GradientStop Color="#60A5FA" Offset="0"/>
+                                            <GradientStop Color="#A78BFA" Offset="0.5"/>
+                                            <GradientStop Color="#60A5FA" Offset="1"/>
+                                        </LinearGradientBrush>
+                                    </Setter.Value>
+                                </Setter>
+                                <Setter Property="Foreground" Value="White"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="AccentBorder" Property="Background">
                                     <Setter.Value>
                                         <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                            <GradientStop Color="#2D4580" Offset="0"/>
-                                            <GradientStop Color="#333875" Offset="1"/>
+                                            <GradientStop Color="#142040" Offset="0"/>
+                                            <GradientStop Color="#101A35" Offset="1"/>
                                         </LinearGradientBrush>
                                     </Setter.Value>
                                 </Setter>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
-                                <Setter Property="Opacity" Value="0.4"/>
+                                <Setter Property="Opacity" Value="0.35"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -177,7 +211,7 @@ Import-Module (Join-Path $scriptRoot 'Drivers\DriverInstaller.psm1') -Force
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="Foreground" Value="#6B7B8F"/>
             <Setter Property="FontSize" Value="13"/>
-            <Setter Property="Height" Value="36"/>
+            <Setter Property="Height" Value="38"/>
             <Setter Property="HorizontalContentAlignment" Value="Left"/>
             <Setter Property="Padding" Value="20,0,0,0"/>
             <Setter Property="Cursor" Value="Hand"/>
@@ -186,7 +220,7 @@ Import-Module (Join-Path $scriptRoot 'Drivers\DriverInstaller.psm1') -Force
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
                         <Border x:Name="NavBorder" Background="{TemplateBinding Background}"
-                                Padding="{TemplateBinding Padding}" CornerRadius="10" Margin="6,2"
+                                Padding="{TemplateBinding Padding}" CornerRadius="10" Margin="8,2"
                                 BorderThickness="1" BorderBrush="Transparent">
                             <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Left"/>
                         </Border>
@@ -195,12 +229,13 @@ Import-Module (Join-Path $scriptRoot 'Drivers\DriverInstaller.psm1') -Force
                                 <Setter TargetName="NavBorder" Property="Background">
                                     <Setter.Value>
                                         <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                            <GradientStop Color="#18223A" Offset="0"/>
-                                            <GradientStop Color="#101828" Offset="1"/>
+                                            <GradientStop Color="#141E32" Offset="0"/>
+                                            <GradientStop Color="#0E1525" Offset="1"/>
                                         </LinearGradientBrush>
                                     </Setter.Value>
                                 </Setter>
-                                <Setter TargetName="NavBorder" Property="BorderBrush" Value="#1E2A3E"/>
+                                <Setter TargetName="NavBorder" Property="BorderBrush" Value="#1C2840"/>
+                                <Setter Property="Foreground" Value="#8899AD"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -208,33 +243,44 @@ Import-Module (Join-Path $scriptRoot 'Drivers\DriverInstaller.psm1') -Force
             </Setter>
         </Style>
 
-        <!-- Active Nav Button — glass highlight with glow border -->
+        <!-- Active Nav Button — liquid glass highlight with soft glow -->
         <Style x:Key="NavButtonActive" TargetType="Button">
-            <Setter Property="Foreground" Value="#60A5FA"/>
+            <Setter Property="Foreground" Value="#6CB4F8"/>
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Height" Value="36"/>
+            <Setter Property="Height" Value="38"/>
             <Setter Property="HorizontalContentAlignment" Value="Left"/>
             <Setter Property="Padding" Value="20,0,0,0"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="ActiveNavBorder" CornerRadius="10" Margin="6,2"
+                        <Border x:Name="ActiveNavBorder" CornerRadius="10" Margin="8,2"
                                 Padding="{TemplateBinding Padding}" BorderThickness="1">
                             <Border.Background>
                                 <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                    <GradientStop Color="#1A2640" Offset="0"/>
-                                    <GradientStop Color="#101828" Offset="1"/>
+                                    <GradientStop Color="#162038" Offset="0"/>
+                                    <GradientStop Color="#0E1525" Offset="1"/>
                                 </LinearGradientBrush>
                             </Border.Background>
                             <Border.BorderBrush>
                                 <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                    <GradientStop Color="#60A5FA" Offset="0"/>
-                                    <GradientStop Color="#2A3A55" Offset="1"/>
+                                    <GradientStop Color="#4A90D9" Offset="0"/>
+                                    <GradientStop Color="#1E2A40" Offset="1"/>
                                 </LinearGradientBrush>
                             </Border.BorderBrush>
-                            <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Left"/>
+                            <Grid>
+                                <!-- Left accent bar -->
+                                <Border Width="3" HorizontalAlignment="Left" Margin="-17,4,0,4" CornerRadius="2">
+                                    <Border.Background>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                            <GradientStop Color="#4A90D9" Offset="0"/>
+                                            <GradientStop Color="#6C7BC4" Offset="1"/>
+                                        </LinearGradientBrush>
+                                    </Border.Background>
+                                </Border>
+                                <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Left"/>
+                            </Grid>
                         </Border>
                     </ControlTemplate>
                 </Setter.Value>
@@ -260,51 +306,61 @@ Import-Module (Join-Path $scriptRoot 'Drivers\DriverInstaller.psm1') -Force
             <Border Grid.Column="0" BorderThickness="0,0,1,0">
                 <Border.Background>
                     <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                        <GradientStop Color="#101828" Offset="0"/>
-                        <GradientStop Color="#0A0F1A" Offset="1"/>
+                        <GradientStop Color="#0C1220" Offset="0"/>
+                        <GradientStop Color="#080D18" Offset="0.6"/>
+                        <GradientStop Color="#060A12" Offset="1"/>
                     </LinearGradientBrush>
                 </Border.Background>
                 <Border.BorderBrush>
                     <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                        <GradientStop Color="#2A3A55" Offset="0"/>
-                        <GradientStop Color="#141E30" Offset="1"/>
+                        <GradientStop Color="#1C2840" Offset="0"/>
+                        <GradientStop Color="#101828" Offset="1"/>
                     </LinearGradientBrush>
                 </Border.BorderBrush>
                 <StackPanel>
                     <!-- Brand -->
-                    <StackPanel Margin="16,16,16,20">
-                        <TextBlock Text="العالمي" FontSize="22" FontWeight="Bold" Foreground="#60A5FA"
-                                   FlowDirection="RightToLeft"/>
-                        <TextBlock Text="Tablet" FontSize="14" Foreground="#A78BFA" Margin="0,-2,0,0"/>
+                    <StackPanel Margin="16,18,16,22">
+                        <TextBlock Text="العالمي" FontSize="22" FontWeight="Bold" FlowDirection="RightToLeft">
+                            <TextBlock.Foreground>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                    <GradientStop Color="#6CB4F8" Offset="0"/>
+                                    <GradientStop Color="#4A90D9" Offset="1"/>
+                                </LinearGradientBrush>
+                            </TextBlock.Foreground>
+                        </TextBlock>
+                        <TextBlock Text="Tablet" FontSize="14" Foreground="#8B7DC8" Margin="0,-2,0,0" FontWeight="Light"/>
                     </StackPanel>
 
                     <!-- SAMSUNG section -->
-                    <TextBlock Text="SAMSUNG" FontSize="10" FontWeight="Bold" Foreground="#3B4A5F"
-                               Margin="20,8,0,4"/>
+                    <TextBlock Text="SAMSUNG" FontSize="9" FontWeight="Bold" Foreground="#344055"                               Margin="22,8,0,6"/>
                     <Button x:Name="navMtpAdb" Content="&#x2630;  MTP / ADB" Style="{StaticResource NavButtonActive}"/>
 
                     <!-- TABLETS section -->
-                    <TextBlock Text="TABLETS" FontSize="10" FontWeight="Bold" Foreground="#3B4A5F"
-                               Margin="20,16,0,4"/>
+                    <TextBlock Text="TABLETS" FontSize="9" FontWeight="Bold" Foreground="#344055"                               Margin="22,18,0,6"/>
                     <Button x:Name="navT505" Content="&#x25AB;  T505" Style="{StaticResource NavButton}"/>
                     <Button x:Name="navT509" Content="&#x25AB;  T509" Style="{StaticResource NavButton}"/>
                     <Button x:Name="navX216" Content="&#x25AB;  X216" Style="{StaticResource NavButton}"/>
 
                     <!-- CHIPSET section -->
-                    <TextBlock Text="CHIPSET" FontSize="10" FontWeight="Bold" Foreground="#3B4A5F"
-                               Margin="20,16,0,4"/>
-                    <TextBlock x:Name="lblChipset" Text="&#x2014;" FontSize="12" Foreground="#6B7B8F"
-                               Margin="24,2,0,0"/>
+                    <TextBlock Text="CHIPSET" FontSize="9" FontWeight="Bold" Foreground="#344055"                               Margin="22,18,0,6"/>
+                    <TextBlock x:Name="lblChipset" Text="&#x2014;" FontSize="12" Foreground="#5A6B80"
+                               Margin="26,2,0,0"/>
 
                     <!-- TOOLS section -->
-                    <TextBlock Text="TOOLS" FontSize="10" FontWeight="Bold" Foreground="#3B4A5F"
-                               Margin="20,16,0,4"/>
+                    <TextBlock Text="TOOLS" FontSize="9" FontWeight="Bold" Foreground="#344055"                               Margin="22,18,0,6"/>
                     <Button x:Name="navFixDriver" Content="&#x2699;  Fix Driver" Style="{StaticResource NavButton}"/>
                 </StackPanel>
             </Border>
 
             <!-- ========== CENTER CONTENT (Liquid Glass) ========== -->
-            <Border Grid.Column="1" Background="#0A0E1A">
+            <Border Grid.Column="1">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#090D18" Offset="0"/>
+                        <GradientStop Color="#0B1020" Offset="0.5"/>
+                        <GradientStop Color="#080C16" Offset="1"/>
+                    </LinearGradientBrush>
+                </Border.Background>
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
@@ -312,8 +368,14 @@ Import-Module (Join-Path $scriptRoot 'Drivers\DriverInstaller.psm1') -Force
                         <RowDefinition Height="40"/>
                     </Grid.RowDefinitions>
 
-                    <!-- Page Header -->
-                    <Border Grid.Row="0" Padding="20,16,20,12">
+                    <!-- Page Header (Liquid Glass) -->
+                    <Border Grid.Row="0" Padding="20,16,20,14">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                <GradientStop Color="#0C1220" Offset="0"/>
+                                <GradientStop Color="#090D18" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Border.Background>
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
@@ -322,35 +384,35 @@ Import-Module (Join-Path $scriptRoot 'Drivers\DriverInstaller.psm1') -Force
                             </Grid.ColumnDefinitions>
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal">
-                                    <Border Width="4" Margin="0,2,12,2" CornerRadius="2">
+                                    <Border Width="3" Margin="0,3,12,3" CornerRadius="2">
                                         <Border.Background>
                                             <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                                <GradientStop Color="#60A5FA" Offset="0"/>
-                                                <GradientStop Color="#A78BFA" Offset="1"/>
+                                                <GradientStop Color="#4A90D9" Offset="0"/>
+                                                <GradientStop Color="#7C6BC4" Offset="1"/>
                                             </LinearGradientBrush>
                                         </Border.Background>
                                     </Border>
                                     <TextBlock x:Name="lblPageTitle" Text="Samsung  &#x00B7;  MTP / ADB"
-                                               FontSize="20" FontWeight="Bold" Foreground="#E5E7EB"/>
+                                               FontSize="20" FontWeight="SemiBold" Foreground="#E2E6ED"/>
                                 </StackPanel>
                                 <TextBlock x:Name="lblPageSub" Text="Read info  &#x00B7;  Repair serial  &#x00B7;  MDM"
-                                           FontSize="11" Foreground="#4B5B6F" Margin="16,2,0,0"/>
+                                           FontSize="11" Foreground="#4B5B6F" Margin="16,3,0,0"/>
                             </StackPanel>
                             <Border Grid.Column="2" BorderThickness="1"
-                                    CornerRadius="12" Padding="12,4" VerticalAlignment="Top">
+                                    CornerRadius="10" Padding="12,4" VerticalAlignment="Top">
                                 <Border.Background>
                                     <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                        <GradientStop Color="#141E35" Offset="0"/>
-                                        <GradientStop Color="#0C1220" Offset="1"/>
+                                        <GradientStop Color="#101828" Offset="0"/>
+                                        <GradientStop Color="#0A1018" Offset="1"/>
                                     </LinearGradientBrush>
                                 </Border.Background>
                                 <Border.BorderBrush>
                                     <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                        <GradientStop Color="#60A5FA" Offset="0"/>
-                                        <GradientStop Color="#A78BFA" Offset="1"/>
+                                        <GradientStop Color="#28374F" Offset="0"/>
+                                        <GradientStop Color="#1C2840" Offset="1"/>
                                     </LinearGradientBrush>
                                 </Border.BorderBrush>
-                                <TextBlock Text="ALALMIE EDITION" FontSize="11" FontWeight="Bold" Foreground="#6B7B8F"/>
+                                <TextBlock Text="ALALMIE EDITION" FontSize="10" FontWeight="Bold" Foreground="#4B5B6F"/>
                             </Border>
                         </Grid>
                     </Border>
@@ -360,21 +422,21 @@ Import-Module (Join-Path $scriptRoot 'Drivers\DriverInstaller.psm1') -Force
                         <Grid>
                             <!-- Page: MTP / ADB -->
                             <StackPanel x:Name="pageMtpAdb" Visibility="Visible">
-                                <TextBlock Text="DEVICE" FontSize="11" FontWeight="Bold" Foreground="#3B4A5F" Margin="4,0,0,6"/>
+                                <TextBlock Text="DEVICE" FontSize="10" FontWeight="Bold" Foreground="#3A4B60" Margin="4,0,0,8"/>
                                 <WrapPanel>
                                     <Button x:Name="btnReadInfoMtp"    Style="{StaticResource ToolButton}" Content="&#x24D8;  READ INFO (MTP)"/>
                                     <Button x:Name="btnDownloadMode"   Style="{StaticResource ToolButton}" Content="&#x2B07;  ENTER DOWNLOAD MODE"/>
                                     <Button x:Name="btnRebootDevice"   Style="{StaticResource ToolButton}" Content="&#x21BB;  REBOOT DEVICE"/>
                                 </WrapPanel>
 
-                                <TextBlock Text="REPAIR" FontSize="11" FontWeight="Bold" Foreground="#3B4A5F" Margin="4,20,0,6"/>
+                                <TextBlock Text="REPAIR" FontSize="10" FontWeight="Bold" Foreground="#3A4B60" Margin="4,20,0,8"/>
                                 <WrapPanel>
                                     <Button x:Name="btnRepairSerial"   Style="{StaticResource ToolButton}" Content="&#x2699;  REPAIR SERIAL"/>
                                     <Button x:Name="btnChangeSn"       Style="{StaticResource ToolButton}" Content="&#x270E;  CHANGE SN"/>
                                     <Button x:Name="btnChangeCsc"      Style="{StaticResource ToolButton}" Content="&#x2295;  CHANGE CSC"/>
                                 </WrapPanel>
 
-                                <TextBlock Text="SECURITY" FontSize="11" FontWeight="Bold" Foreground="#3B4A5F" Margin="4,20,0,6"/>
+                                <TextBlock Text="SECURITY" FontSize="10" FontWeight="Bold" Foreground="#3A4B60" Margin="4,20,0,8"/>
                                 <WrapPanel>
                                     <Button x:Name="btnRemoveMdm0"     Style="{StaticResource OrangeButton}" Content="&#x1F512;  REMOVE MDM (ADB)"/>
                                     <Button x:Name="btnAllianceQr0"    Style="{StaticResource ToolButton}"   Content="&#x229E;  ALLIANCE SHIELD X (QR)"/>
@@ -384,20 +446,20 @@ Import-Module (Join-Path $scriptRoot 'Drivers\DriverInstaller.psm1') -Force
 
                             <!-- Page: T505 -->
                             <StackPanel x:Name="pageT505" Visibility="Collapsed">
-                                <TextBlock Text="DEVICE" FontSize="11" FontWeight="Bold" Foreground="#3B4A5F" Margin="4,0,0,6"/>
+                                <TextBlock Text="DEVICE" FontSize="10" FontWeight="Bold" Foreground="#3A4B60" Margin="4,0,0,8"/>
                                 <WrapPanel>
                                     <Button x:Name="btnT505ReadInfo"     Style="{StaticResource ToolButton}" Content="&#x24D8;  READ INFO (MTP)"/>
                                     <Button x:Name="btnT505Download"     Style="{StaticResource ToolButton}" Content="&#x2B07;  ENTER DOWNLOAD MODE"/>
                                 </WrapPanel>
 
-                                <TextBlock Text="FLASH / FORMAT" FontSize="11" FontWeight="Bold" Foreground="#3B4A5F" Margin="4,20,0,6"/>
+                                <TextBlock Text="FLASH / FORMAT" FontSize="10" FontWeight="Bold" Foreground="#3A4B60" Margin="4,20,0,8"/>
                                 <WrapPanel>
                                     <Button x:Name="btnT505FlashEdl"     Style="{StaticResource ToolButton}" Content="&#x2B06;  FLASH DUMP (EDL)"/>
                                     <Button x:Name="btnT505FormatDl"     Style="{StaticResource ToolButton}" Content="&#x25C6;  FORMAT FROM DOWNLOAD"/>
                                     <Button x:Name="btnT505FrpMdm"      Style="{StaticResource ToolButton}" Content="&#x25C6;  FORMAT+FRP+MDM (EDL)"/>
                                 </WrapPanel>
 
-                                <TextBlock Text="SECURITY" FontSize="11" FontWeight="Bold" Foreground="#3B4A5F" Margin="4,20,0,6"/>
+                                <TextBlock Text="SECURITY" FontSize="10" FontWeight="Bold" Foreground="#3A4B60" Margin="4,20,0,8"/>
                                 <WrapPanel>
                                     <Button x:Name="btnT505RemoveMdm"    Style="{StaticResource OrangeButton}" Content="&#x1F512;  REMOVE MDM (ADB)"/>
                                     <Button x:Name="btnT505AllianceQr"   Style="{StaticResource ToolButton}"   Content="&#x229E;  ALLIANCE SHIELD X (QR)"/>
@@ -407,20 +469,20 @@ Import-Module (Join-Path $scriptRoot 'Drivers\DriverInstaller.psm1') -Force
 
                             <!-- Page: T509 -->
                             <StackPanel x:Name="pageT509" Visibility="Collapsed">
-                                <TextBlock Text="BROM" FontSize="11" FontWeight="Bold" Foreground="#3B4A5F" Margin="4,0,0,6"/>
+                                <TextBlock Text="BROM" FontSize="10" FontWeight="Bold" Foreground="#3A4B60" Margin="4,0,0,8"/>
                                 <WrapPanel>
                                     <Button x:Name="btnT509ConvertBrom"  Style="{StaticResource ToolButton}" Content="&#x21C4;  CONVERT TO BROM (MTP)"/>
                                     <Button x:Name="btnT509FixBrom"      Style="{StaticResource ToolButton}" Content="&#x26A1;  FIX+HANDSHAKE (BROM)"/>
                                 </WrapPanel>
 
-                                <TextBlock Text="FLASH / FORMAT" FontSize="11" FontWeight="Bold" Foreground="#3B4A5F" Margin="4,20,0,6"/>
+                                <TextBlock Text="FLASH / FORMAT" FontSize="10" FontWeight="Bold" Foreground="#3A4B60" Margin="4,20,0,8"/>
                                 <WrapPanel>
                                     <Button x:Name="btnT509FrpMdm"      Style="{StaticResource ToolButton}" Content="&#x25C6;  FORMAT+FRP+MDM"/>
                                     <Button x:Name="btnT509FrpOnly"     Style="{StaticResource ToolButton}" Content="&#x25C6;  FORMAT+FRP (ONLY)"/>
                                     <Button x:Name="btnT509FlashBrom"   Style="{StaticResource ToolButton}" Content="&#x2B06;  FLASH DUMP (BROM)"/>
                                 </WrapPanel>
 
-                                <TextBlock Text="SECURITY" FontSize="11" FontWeight="Bold" Foreground="#3B4A5F" Margin="4,20,0,6"/>
+                                <TextBlock Text="SECURITY" FontSize="10" FontWeight="Bold" Foreground="#3A4B60" Margin="4,20,0,8"/>
                                 <WrapPanel>
                                     <Button x:Name="btnT509RemoveMdm"   Style="{StaticResource OrangeButton}" Content="&#x1F512;  REMOVE MDM (ADB)"/>
                                     <Button x:Name="btnT509AllianceQr"  Style="{StaticResource ToolButton}"   Content="&#x229E;  ALLIANCE SHIELD X (QR)"/>
@@ -430,20 +492,20 @@ Import-Module (Join-Path $scriptRoot 'Drivers\DriverInstaller.psm1') -Force
 
                             <!-- Page: X216 -->
                             <StackPanel x:Name="pageX216" Visibility="Collapsed">
-                                <TextBlock Text="DEVICE" FontSize="11" FontWeight="Bold" Foreground="#3B4A5F" Margin="4,0,0,6"/>
+                                <TextBlock Text="DEVICE" FontSize="10" FontWeight="Bold" Foreground="#3A4B60" Margin="4,0,0,8"/>
                                 <WrapPanel>
                                     <Button x:Name="btnX216ReadInfo"     Style="{StaticResource ToolButton}" Content="&#x24D8;  READ INFO (MTP)"/>
                                     <Button x:Name="btnX216Download"     Style="{StaticResource ToolButton}" Content="&#x2B07;  ENTER DOWNLOAD MODE"/>
                                 </WrapPanel>
 
-                                <TextBlock Text="FLASH / FORMAT" FontSize="11" FontWeight="Bold" Foreground="#3B4A5F" Margin="4,20,0,6"/>
+                                <TextBlock Text="FLASH / FORMAT" FontSize="10" FontWeight="Bold" Foreground="#3A4B60" Margin="4,20,0,8"/>
                                 <WrapPanel>
                                     <Button x:Name="btnX216FlashEdl"     Style="{StaticResource ToolButton}" Content="&#x2B06;  FLASH DUMP (EDL)"/>
                                     <Button x:Name="btnX216FormatDl"     Style="{StaticResource ToolButton}" Content="&#x25C6;  FORMAT FROM DOWNLOAD"/>
                                     <Button x:Name="btnX216FrpMdm"      Style="{StaticResource ToolButton}" Content="&#x25C6;  FORMAT+FRP+MDM (EDL)"/>
                                 </WrapPanel>
 
-                                <TextBlock Text="SECURITY" FontSize="11" FontWeight="Bold" Foreground="#3B4A5F" Margin="4,20,0,6"/>
+                                <TextBlock Text="SECURITY" FontSize="10" FontWeight="Bold" Foreground="#3A4B60" Margin="4,20,0,8"/>
                                 <WrapPanel>
                                     <Button x:Name="btnX216RemoveMdm"    Style="{StaticResource OrangeButton}" Content="&#x1F512;  REMOVE MDM (ADB)"/>
                                     <Button x:Name="btnX216AllianceQr"   Style="{StaticResource ToolButton}"   Content="&#x229E;  ALLIANCE SHIELD X (QR)"/>
@@ -453,7 +515,7 @@ Import-Module (Join-Path $scriptRoot 'Drivers\DriverInstaller.psm1') -Force
 
                             <!-- Page: Fix Driver -->
                             <StackPanel x:Name="pageFixDriver" Visibility="Collapsed">
-                                <TextBlock Text="USB DRIVERS" FontSize="11" FontWeight="Bold" Foreground="#3B4A5F" Margin="4,0,0,6"/>
+                                <TextBlock Text="USB DRIVERS" FontSize="10" FontWeight="Bold" Foreground="#3A4B60" Margin="4,0,0,8"/>
                                 <WrapPanel>
                                     <Button x:Name="btnDrvSamsung"   Style="{StaticResource ToolButton}" Content="&#x25AB;  SAMSUNG USB DRIVER"/>
                                     <Button x:Name="btnDrvQualcomm"  Style="{StaticResource ToolButton}" Content="&#x25AB;  QUALCOMM 9008 DRIVER"/>
@@ -464,14 +526,14 @@ Import-Module (Join-Path $scriptRoot 'Drivers\DriverInstaller.psm1') -Force
                                     <Button x:Name="btnDrvUsbdk"     Style="{StaticResource ToolButton}" Content="&#x25AB;  USBDK DRIVER"/>
                                 </WrapPanel>
 
-                                <TextBlock Text="INSTALL ALL FOR MODEL" FontSize="11" FontWeight="Bold" Foreground="#3B4A5F" Margin="4,20,0,6"/>
+                                <TextBlock Text="INSTALL ALL FOR MODEL" FontSize="10" FontWeight="Bold" Foreground="#3A4B60" Margin="4,20,0,8"/>
                                 <WrapPanel>
                                     <Button x:Name="btnDrvAllT505"   Style="{StaticResource ToolButton}" Content="&#x25A0;  ALL FOR T505"/>
                                     <Button x:Name="btnDrvAllT509"   Style="{StaticResource ToolButton}" Content="&#x25A0;  ALL FOR T509"/>
                                     <Button x:Name="btnDrvAllX216"   Style="{StaticResource ToolButton}" Content="&#x25A0;  ALL FOR X216"/>
                                 </WrapPanel>
 
-                                <TextBlock Text="DIAGNOSTICS" FontSize="11" FontWeight="Bold" Foreground="#3B4A5F" Margin="4,20,0,6"/>
+                                <TextBlock Text="DIAGNOSTICS" FontSize="10" FontWeight="Bold" Foreground="#3A4B60" Margin="4,20,0,8"/>
                                 <WrapPanel>
                                     <Button x:Name="btnDrvCheck"     Style="{StaticResource ToolButton}" Content="&#x25CB;  CHECK INSTALLED DRIVERS"/>
                                 </WrapPanel>
@@ -480,7 +542,21 @@ Import-Module (Join-Path $scriptRoot 'Drivers\DriverInstaller.psm1') -Force
                     </ScrollViewer>
 
                     <!-- Bottom Status Bar (Liquid Glass) -->
-                    <Border Grid.Row="2" Background="#0C1220" Padding="16,0" BorderBrush="#1A2438" BorderThickness="0,1,0,0">
+                    <Border Grid.Row="2" Padding="16,0" BorderThickness="0,1,0,0">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="#0A1018" Offset="0"/>
+                                <GradientStop Color="#0C1220" Offset="0.5"/>
+                                <GradientStop Color="#0A1018" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <Border.BorderBrush>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="#161E30" Offset="0"/>
+                                <GradientStop Color="#1C2840" Offset="0.5"/>
+                                <GradientStop Color="#161E30" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Border.BorderBrush>
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
@@ -488,11 +564,22 @@ Import-Module (Join-Path $scriptRoot 'Drivers\DriverInstaller.psm1') -Force
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <TextBlock x:Name="lblStatusIcon" Text="&#x24D8;" Foreground="#4B5B6F" Margin="0,0,8,0"/>
-                                <TextBlock x:Name="lblStatusText" Text="Ready &#x2014; SAMSUNG" Foreground="#6B7B8F" FontSize="12"/>
+                                <TextBlock x:Name="lblStatusIcon" Text="&#x24D8;" Foreground="#3A4B60" Margin="0,0,8,0"/>
+                                <TextBlock x:Name="lblStatusText" Text="Ready &#x2014; SAMSUNG" Foreground="#5A6B80" FontSize="12"/>
                             </StackPanel>
-                            <Border Grid.Column="2" BorderBrush="#1E2A3E" BorderThickness="1" CornerRadius="8" Padding="10,2"
-                                    Background="#0E1525">
+                            <Border Grid.Column="2" BorderThickness="1" CornerRadius="8" Padding="10,2">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                        <GradientStop Color="#101828" Offset="0"/>
+                                        <GradientStop Color="#0C1220" Offset="1"/>
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                                <Border.BorderBrush>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                        <GradientStop Color="#1C2840" Offset="0"/>
+                                        <GradientStop Color="#161E30" Offset="1"/>
+                                    </LinearGradientBrush>
+                                </Border.BorderBrush>
                                 <TextBlock x:Name="lblStatusState" Text="READY" Foreground="#4B5B6F" FontSize="10" FontWeight="Bold"/>
                             </Border>
                         </Grid>
@@ -500,18 +587,19 @@ Import-Module (Join-Path $scriptRoot 'Drivers\DriverInstaller.psm1') -Force
                 </Grid>
             </Border>
 
-            <!-- ========== RIGHT CONSOLE (Liquid Glass) ========== -->
+            <!-- ========== RIGHT CONSOLE (Liquid Glass — Dark) ========== -->
             <Border Grid.Column="2" BorderThickness="1,0,0,0">
                 <Border.Background>
                     <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                        <GradientStop Color="#0C1220" Offset="0"/>
-                        <GradientStop Color="#060A14" Offset="1"/>
+                        <GradientStop Color="#0A0F1A" Offset="0"/>
+                        <GradientStop Color="#070B14" Offset="0.5"/>
+                        <GradientStop Color="#050810" Offset="1"/>
                     </LinearGradientBrush>
                 </Border.Background>
                 <Border.BorderBrush>
                     <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                        <GradientStop Color="#2A3A55" Offset="0"/>
-                        <GradientStop Color="#141E30" Offset="1"/>
+                        <GradientStop Color="#1C2840" Offset="0"/>
+                        <GradientStop Color="#101828" Offset="1"/>
                     </LinearGradientBrush>
                 </Border.BorderBrush>
                 <Grid>
@@ -524,14 +612,33 @@ Import-Module (Join-Path $scriptRoot 'Drivers\DriverInstaller.psm1') -Force
                     </Grid.RowDefinitions>
 
                     <!-- Console Header (Liquid Glass) -->
-                    <Border Grid.Row="0" Padding="14,10" BorderBrush="#1A2438" BorderThickness="0,0,0,1">
+                    <Border Grid.Row="0" Padding="14,10" BorderThickness="0,0,0,1">
+                        <Border.BorderBrush>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="#161E30" Offset="0"/>
+                                <GradientStop Color="#1C2840" Offset="0.5"/>
+                                <GradientStop Color="#161E30" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Border.BorderBrush>
                         <Grid>
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="&#x25A0;" FontSize="13" Foreground="#60A5FA" Margin="0,0,6,0"/>
-                                <TextBlock Text="CONSOLE" FontSize="13" FontWeight="Bold" Foreground="#C8CDD5"/>
+                                <TextBlock Text="&#x25A0;" FontSize="13" Foreground="#4A90D9" Margin="0,0,6,0"/>
+                                <TextBlock Text="CONSOLE" FontSize="13" FontWeight="SemiBold" Foreground="#C0C8D5"/>
                             </StackPanel>
-                            <Border HorizontalAlignment="Right" BorderBrush="#22C55E" BorderThickness="1"
-                                    CornerRadius="12" Padding="10,2" Background="#0A1612">
+                            <Border HorizontalAlignment="Right" BorderThickness="1"
+                                    CornerRadius="10" Padding="10,2">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                        <GradientStop Color="#0A1812" Offset="0"/>
+                                        <GradientStop Color="#08120E" Offset="1"/>
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                                <Border.BorderBrush>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                        <GradientStop Color="#1A8A4A" Offset="0"/>
+                                        <GradientStop Color="#1A6838" Offset="1"/>
+                                    </LinearGradientBrush>
+                                </Border.BorderBrush>
                                 <StackPanel Orientation="Horizontal">
                                     <Ellipse Width="6" Height="6" Fill="#22C55E" Margin="0,0,6,0"/>
                                     <TextBlock x:Name="lblConsoleMode" Text="DEVICE"
@@ -542,18 +649,19 @@ Import-Module (Join-Path $scriptRoot 'Drivers\DriverInstaller.psm1') -Force
                     </Border>
 
                     <!-- Operation Info Card (Liquid Glass) -->
-                    <Border Grid.Row="1" Margin="10,8,10,0" CornerRadius="12" Padding="12,8"
+                    <Border Grid.Row="1" Margin="10,8,10,0" CornerRadius="12" Padding="12,10"
                             BorderThickness="1">
                         <Border.Background>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                <GradientStop Color="#141E35" Offset="0"/>
-                                <GradientStop Color="#0C1220" Offset="1"/>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="0.3,1">
+                                <GradientStop Color="#101828" Offset="0"/>
+                                <GradientStop Color="#0C1220" Offset="0.5"/>
+                                <GradientStop Color="#0A0F1A" Offset="1"/>
                             </LinearGradientBrush>
                         </Border.Background>
                         <Border.BorderBrush>
                             <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                <GradientStop Color="#2A3A55" Offset="0"/>
-                                <GradientStop Color="#141E30" Offset="1"/>
+                                <GradientStop Color="#1C2840" Offset="0"/>
+                                <GradientStop Color="#101828" Offset="1"/>
                             </LinearGradientBrush>
                         </Border.BorderBrush>
                         <Grid>
@@ -566,11 +674,11 @@ Import-Module (Join-Path $scriptRoot 'Drivers\DriverInstaller.psm1') -Force
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <StackPanel Orientation="Horizontal">
-                                <Border CornerRadius="4" Padding="6,1" Margin="0,0,8,0">
+                                <Border CornerRadius="6" Padding="8,2" Margin="0,0,8,0">
                                     <Border.Background>
                                         <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                            <GradientStop Color="#60A5FA" Offset="0"/>
-                                            <GradientStop Color="#A78BFA" Offset="1"/>
+                                            <GradientStop Color="#3A78C0" Offset="0"/>
+                                            <GradientStop Color="#6858B0" Offset="1"/>
                                         </LinearGradientBrush>
                                     </Border.Background>
                                     <TextBlock x:Name="lblOpModel" Text="&#x2014;" FontSize="10" FontWeight="Bold" Foreground="White"/>
@@ -579,7 +687,7 @@ Import-Module (Join-Path $scriptRoot 'Drivers\DriverInstaller.psm1') -Force
                             </StackPanel>
                             <TextBlock Grid.Column="1" x:Name="lblOpDate" Text="" FontSize="10" Foreground="#4B5B6F"/>
                             <TextBlock Grid.Row="1" Grid.ColumnSpan="2" x:Name="lblOpTitle" Text="&#x2014;"
-                                       FontSize="14" FontWeight="Bold" Foreground="#E5E7EB" Margin="0,4,0,0"/>
+                                       FontSize="14" FontWeight="SemiBold" Foreground="#E2E6ED" Margin="0,6,0,0"/>
                         </Grid>
                     </Border>
 
@@ -591,21 +699,32 @@ Import-Module (Join-Path $scriptRoot 'Drivers\DriverInstaller.psm1') -Force
                     </ScrollViewer>
 
                     <!-- Completion Status (Liquid Glass) -->
-                    <Border Grid.Row="3" x:Name="completionBar" Margin="10,6,10,6" CornerRadius="8"
-                            Padding="12,6" Visibility="Collapsed" Background="#0A1612"
-                            BorderBrush="#1A3828" BorderThickness="1">
-                        <TextBlock x:Name="lblCompletion" Text="" FontSize="12" FontWeight="Bold" Foreground="#22C55E"/>
+                    <Border Grid.Row="3" x:Name="completionBar" Margin="10,6,10,6" CornerRadius="10"
+                            Padding="12,8" Visibility="Collapsed" BorderThickness="1">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                <GradientStop Color="#0A1812" Offset="0"/>
+                                <GradientStop Color="#08120E" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <Border.BorderBrush>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="#1A6838" Offset="0"/>
+                                <GradientStop Color="#144828" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Border.BorderBrush>
+                        <TextBlock x:Name="lblCompletion" Text="" FontSize="12" FontWeight="SemiBold" Foreground="#22C55E"/>
                     </Border>
 
-                    <!-- Progress + Status + Stop -->
-                    <Border Grid.Row="4" Padding="10,4,10,8">
+                    <!-- Progress + Status + Stop (Liquid Glass) -->
+                    <Border Grid.Row="4" Padding="10,6,10,10">
                         <Grid>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
                             <!-- Status text + percentage + STOP button -->
-                            <Grid Grid.Row="0" Margin="0,0,0,4">
+                            <Grid Grid.Row="0" Margin="0,0,0,6">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto"/>
                                     <ColumnDefinition Width="*"/>
@@ -613,40 +732,56 @@ Import-Module (Join-Path $scriptRoot 'Drivers\DriverInstaller.psm1') -Force
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
                                 <TextBlock x:Name="lblProgressState" Text="READY" FontSize="11" FontWeight="Bold"
-                                           Foreground="#60A5FA" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                           Foreground="#4A90D9" VerticalAlignment="Center" Margin="0,0,8,0"/>
                                 <TextBlock Grid.Column="1" x:Name="lblProgressText" Text="" FontSize="11"
                                            Foreground="#4B5B6F" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                                 <TextBlock Grid.Column="2" x:Name="lblProgressPct" Text="" FontSize="11" FontWeight="Bold"
-                                           Foreground="#60A5FA" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                                           Foreground="#4A90D9" VerticalAlignment="Center" Margin="8,0,0,0"/>
                                 <Button x:Name="btnStop" Grid.Column="3" Content="STOP"
-                                        Background="#12192A" Foreground="#4B5B6F" BorderBrush="#1E2A3E"
+                                        Background="#101828" Foreground="#4B5B6F" BorderBrush="#1C2840"
                                         BorderThickness="1" FontSize="11" FontWeight="Bold"
-                                        Padding="16,3" Margin="8,0,0,0" Cursor="Hand" IsEnabled="False">
+                                        Padding="16,4" Margin="8,0,0,0" Cursor="Hand" IsEnabled="False">
                                     <Button.Template>
                                         <ControlTemplate TargetType="Button">
                                             <Border Background="{TemplateBinding Background}"
                                                     BorderBrush="{TemplateBinding BorderBrush}"
-                                                    BorderThickness="1" CornerRadius="4" Padding="{TemplateBinding Padding}">
+                                                    BorderThickness="1" CornerRadius="6" Padding="{TemplateBinding Padding}">
                                                 <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                             </Border>
                                             <ControlTemplate.Triggers>
                                                 <Trigger Property="IsMouseOver" Value="True">
-                                                    <Setter Property="Background" Value="#EF4444"/>
+                                                    <Setter Property="Background" Value="#DC2626"/>
                                                     <Setter Property="Foreground" Value="White"/>
+                                                    <Setter Property="BorderBrush" Value="#EF4444"/>
                                                 </Trigger>
                                                 <Trigger Property="IsEnabled" Value="False">
-                                                    <Setter Property="Opacity" Value="0.4"/>
+                                                    <Setter Property="Opacity" Value="0.35"/>
                                                 </Trigger>
                                             </ControlTemplate.Triggers>
                                         </ControlTemplate>
                                     </Button.Template>
                                 </Button>
                             </Grid>
-                            <!-- Progress Bar (bigger, rounded, more visible) -->
-                            <Border Grid.Row="1" CornerRadius="4" Background="#12192A" Height="8" ClipToBounds="True">
+                            <!-- Progress Bar (Liquid Glass) -->
+                            <Border Grid.Row="1" CornerRadius="5" Height="8" ClipToBounds="True">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                        <GradientStop Color="#101828" Offset="0"/>
+                                        <GradientStop Color="#0E1525" Offset="0.5"/>
+                                        <GradientStop Color="#101828" Offset="1"/>
+                                    </LinearGradientBrush>
+                                </Border.Background>
                                 <ProgressBar x:Name="progressBar" Height="8" Background="Transparent"
-                                             Foreground="#60A5FA" Minimum="0" Maximum="100" Value="0"
-                                             VerticalAlignment="Stretch" BorderThickness="0"/>
+                                             Minimum="0" Maximum="100" Value="0"
+                                             VerticalAlignment="Stretch" BorderThickness="0">
+                                    <ProgressBar.Foreground>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                            <GradientStop Color="#3A78C0" Offset="0"/>
+                                            <GradientStop Color="#4A90D9" Offset="0.5"/>
+                                            <GradientStop Color="#6858B0" Offset="1"/>
+                                        </LinearGradientBrush>
+                                    </ProgressBar.Foreground>
+                                </ProgressBar>
                             </Border>
                         </Grid>
                     </Border>
@@ -655,19 +790,19 @@ Import-Module (Join-Path $scriptRoot 'Drivers\DriverInstaller.psm1') -Force
         </Grid>
 
         <!-- ========== BOTTOM SYSTEM BAR (Liquid Glass) ========== -->
-        <Border Grid.Row="1" Padding="12,0" BorderThickness="0,1,0,0">
+        <Border Grid.Row="1" Padding="14,0" BorderThickness="0,1,0,0">
             <Border.Background>
                 <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                    <GradientStop Color="#080C18" Offset="0"/>
-                    <GradientStop Color="#0A0F1A" Offset="0.5"/>
-                    <GradientStop Color="#080C18" Offset="1"/>
+                    <GradientStop Color="#060A12" Offset="0"/>
+                    <GradientStop Color="#080D18" Offset="0.5"/>
+                    <GradientStop Color="#060A12" Offset="1"/>
                 </LinearGradientBrush>
             </Border.Background>
             <Border.BorderBrush>
                 <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                    <GradientStop Color="#1A2438" Offset="0"/>
-                    <GradientStop Color="#2A3A55" Offset="0.5"/>
-                    <GradientStop Color="#1A2438" Offset="1"/>
+                    <GradientStop Color="#141E30" Offset="0"/>
+                    <GradientStop Color="#1C2840" Offset="0.5"/>
+                    <GradientStop Color="#141E30" Offset="1"/>
                 </LinearGradientBrush>
             </Border.BorderBrush>
             <Grid>
@@ -676,11 +811,11 @@ Import-Module (Join-Path $scriptRoot 'Drivers\DriverInstaller.psm1') -Force
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock x:Name="lblSysPC" Text="" FontSize="10" Foreground="#3B4A5F" Margin="0,0,16,0"/>
-                    <TextBlock x:Name="lblSysRam" Text="" FontSize="10" Foreground="#3B4A5F" Margin="0,0,16,0"/>
-                    <TextBlock x:Name="lblSysOS" Text="" FontSize="10" Foreground="#3B4A5F"/>
+                    <TextBlock x:Name="lblSysPC" Text="" FontSize="10" Foreground="#344055" Margin="0,0,16,0"/>
+                    <TextBlock x:Name="lblSysRam" Text="" FontSize="10" Foreground="#344055" Margin="0,0,16,0"/>
+                    <TextBlock x:Name="lblSysOS" Text="" FontSize="10" Foreground="#344055"/>
                 </StackPanel>
-                <TextBlock Grid.Column="1" Text="v1.0.0" FontSize="10" Foreground="#3B4A5F" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="1" Text="v1.0.0" FontSize="10" Foreground="#344055" VerticalAlignment="Center"/>
             </Grid>
         </Border>
     </Grid>

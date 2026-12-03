@@ -25,6 +25,25 @@ Contents: `heimdall.exe` (CLI), `heimdall-frontend.exe` (GUI), `libusb-1.0.dll`,
 
 **Erase capability (added 2026-12-02):** Heimdall has no native erase command. The tool erases partitions by flashing minimal 512-byte zero-filled temp files via `heimdall flash --<partition> <zero-file> --no-reboot`. Used for Format From Download (userdata/cache wipe) on T505 and X216.
 
+### 2b. Odin4 CLI (`engines/odin4/`)
+
+| File | Bytes | SHA-256 | Source | License |
+|---|---:|---|---|---|
+| odin4.exe (dn.exe) | 685,568 | `79511902128d2431e70db0f96e3386eb374ed397673adcb02dc25425ffb34b6b` | SK Tablet tool (`C:\SK tablet\data\dn.exe`) | Samsung proprietary |
+
+Odin4 v1.2.13 — Samsung's official Download Mode flashing engine (CLI). Copyright (C) 2016-2018 Samsung Electronics. Contains `DownloadEngine` for flashing in Samsung Download Mode. Alternative to Heimdall with better Samsung compatibility.
+
+Usage: `odin4.exe [args...]`
+
+### 2c. Samsung Format files (`engines/samsung-format/`)
+
+| File | Bytes | SHA-256 | Source | Purpose |
+|---|---:|---|---|---|
+| frp.bin | 10,556 | `e8a17a001d62039b8cbb579e5423d3cd699d933e8ba60b437a0b654681c62f4c` | SK Tablet tool | ELF ARM32 binary — FRP erase payload, flashed to `frp` partition to remove Factory Reset Protection |
+| sec_efs.bin | 8,388,608 | `4dff22dbcd86d6890a06dee9cdcafadb520e48b36ace4457fbb5b13c7bfcfcab` | SK Tablet tool | Zero-filled sec_efs image — flashed to `sec_efs` partition to clear security/encryption data |
+
+Used for Format+FRP+MDM operations via Heimdall or Odin4 in Download Mode on T505 and X216.
+
 ## 3. Qualcomm flashing engines
 
 | File | Bytes | SHA-256 | Source | License |
@@ -81,6 +100,38 @@ cmd /c copy /b Samsung_USB_Driver.part00 + Samsung_USB_Driver.part01 SAMSUNG_USB
 | **Qualcomm firehose loader** (prog_*.mbn) | EDL 9008 flashing for Qualcomm tablets | Firmware package for the specific model |
 
 The firehose loader is a digitally-signed binary specific to each Qualcomm chipset. It cannot be bundled as a generic engine — the user must provide the correct one for their tablet model.
+
+## 7. BROM/META libraries (from A.N.TOOL v5.1)
+
+Copied 2026-12-03 from `D:\A.N.TOOL-V5.1-2026-12-02-win-x64\lib\meta\`. These are native DLLs used by MediaTek and Spreadtrum/Unisoc BROM/META flashing engines. **Not executed directly by PowerShell** — they are loaded by SP Flash Tool, ANMeta.exe, or similar native flashing tools.
+
+### 7a. MTK BROM (`engines/brom-libs/mtk/`)
+
+| File | Bytes | SHA-256 | Purpose |
+|---|---:|---|---|
+| brom.dll | 3,866,624 | `882ec15bfd447756139a7f7394e9dfae6266cdc5472fb0e19d7cbd23ed5206df` | Core BROM flashing engine — handles Download/BROM mode communication with MTK chipsets |
+| META_DLL.dll | 4,728,832 | `677a9370a0ff0dc557deb9759e718562d3491d9973f170f0b718458e75736ec1` | META mode protocol — factory test/calibration/flashing |
+| SPMETA_DLL.dll | 2,301,952 | `dd0897717cf331221e4f43789452a5da1eb93130c4329fbde2554bd0f0ed14ea` | SP (Smart Phone) META wrapper |
+| SPBootMode.dll | 1,319,936 | `d326ba7d5f99aa1f18e3121a1a1a49f98039b346739e1ce2e333c5962acd2d1a` | SP Flash Tool boot mode handler |
+| SLA_Challenge.dll | 24,576 | `f75a94e4c32a6a9862239c7ab6449291467660cafc2e4c221863a8db5d65c5ad` | SLA (Serial Link Authentication) — required to authenticate before BROM flashing on secured devices |
+| meta_conn.dll | 202,752 | `a8fb93ee893953c6918408d605c98d215a6c917653cefc338ff540fc811c7869` | META mode connection/communication layer |
+| DataLibrary.dll | 778,752 | `d2b51a8a2af0d00b649ca91b203554e6ee41ae2cb8ae8e2861a62fb942822d56` | Data handling library for flash operations |
+
+Source: A.N.TOOL v5.1 (2026-12-02). License: MediaTek proprietary.
+
+### 7b. SPRD/Unisoc (`engines/brom-libs/sprd/`)
+
+| File | Bytes | SHA-256 | Purpose |
+|---|---:|---|---|
+| SPRDLibObj00.dll | 461,824 | `d303354b5c17ee77f4003a5967fe70ca097e51da5fa1651295f739ecaae758fd` | Spreadtrum/Unisoc core library — BROM communication |
+| SPRDV3LibObj00.dll | 1,645,056 | `888f2d73ca95b7bc40f3970f95d8235b7f98aca57d23c4befef3cd8f0e7d1d51` | Spreadtrum V3 protocol — newer Unisoc chipsets (T618, etc.) |
+| SPRDCalFtObj00.dll | 342,528 | `6ab2752192a8906b479991babd421132f85fa68c813cad6d89beba2ed0224bda` | Spreadtrum calibration/factory test |
+
+Source: A.N.TOOL v5.1 (2026-12-02). License: Unisoc/Spreadtrum proprietary.
+
+**Relevance to target tablets:**
+- **SM-T509 (Unisoc T618):** SPRD DLLs directly relevant — `SPRDV3LibObj00.dll` handles the V3 BROM protocol used by T618.
+- **SM-T505 / SM-X216 (Snapdragon):** MTK BROM files NOT directly relevant (Qualcomm uses EDL 9008, not BROM). Kept for reference and possible future MTK tablet support.
 
 ## Still to verify before release
 

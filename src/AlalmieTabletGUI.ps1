@@ -597,36 +597,57 @@ Import-Module (Join-Path $scriptRoot 'Drivers\DriverInstaller.psm1') -Force
                         <TextBlock x:Name="lblCompletion" Text="" FontSize="12" FontWeight="Bold" Foreground="#22C55E"/>
                     </Border>
 
-                    <!-- Progress + Stop -->
-                    <Border Grid.Row="4" Padding="10,6,10,10">
+                    <!-- Progress + Status + Stop -->
+                    <Border Grid.Row="4" Padding="10,4,10,8">
                         <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <ProgressBar x:Name="progressBar" Height="4" Background="#12192A"
-                                         Foreground="#60A5FA" Minimum="0" Maximum="100" Value="0"
-                                         VerticalAlignment="Center"/>
-                            <Button x:Name="btnStop" Grid.Column="1" Content="STOP"
-                                    Background="#12192A" Foreground="#4B5B6F" BorderBrush="#1E2A3E"
-                                    BorderThickness="1" FontSize="11" FontWeight="Bold"
-                                    Padding="16,4" Margin="8,0,0,0" Cursor="Hand">
-                                <Button.Template>
-                                    <ControlTemplate TargetType="Button">
-                                        <Border Background="{TemplateBinding Background}"
-                                                BorderBrush="{TemplateBinding BorderBrush}"
-                                                BorderThickness="1" CornerRadius="4" Padding="{TemplateBinding Padding}">
-                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                        </Border>
-                                        <ControlTemplate.Triggers>
-                                            <Trigger Property="IsMouseOver" Value="True">
-                                                <Setter Property="Background" Value="#EF4444"/>
-                                                <Setter Property="Foreground" Value="White"/>
-                                            </Trigger>
-                                        </ControlTemplate.Triggers>
-                                    </ControlTemplate>
-                                </Button.Template>
-                            </Button>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <!-- Status text + percentage + STOP button -->
+                            <Grid Grid.Row="0" Margin="0,0,0,4">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock x:Name="lblProgressState" Text="READY" FontSize="11" FontWeight="Bold"
+                                           Foreground="#60A5FA" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                <TextBlock Grid.Column="1" x:Name="lblProgressText" Text="" FontSize="11"
+                                           Foreground="#4B5B6F" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Grid.Column="2" x:Name="lblProgressPct" Text="" FontSize="11" FontWeight="Bold"
+                                           Foreground="#60A5FA" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                                <Button x:Name="btnStop" Grid.Column="3" Content="STOP"
+                                        Background="#12192A" Foreground="#4B5B6F" BorderBrush="#1E2A3E"
+                                        BorderThickness="1" FontSize="11" FontWeight="Bold"
+                                        Padding="16,3" Margin="8,0,0,0" Cursor="Hand" IsEnabled="False">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border Background="{TemplateBinding Background}"
+                                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                                    BorderThickness="1" CornerRadius="4" Padding="{TemplateBinding Padding}">
+                                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter Property="Background" Value="#EF4444"/>
+                                                    <Setter Property="Foreground" Value="White"/>
+                                                </Trigger>
+                                                <Trigger Property="IsEnabled" Value="False">
+                                                    <Setter Property="Opacity" Value="0.4"/>
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+                            </Grid>
+                            <!-- Progress Bar (bigger, rounded, more visible) -->
+                            <Border Grid.Row="1" CornerRadius="4" Background="#12192A" Height="8" ClipToBounds="True">
+                                <ProgressBar x:Name="progressBar" Height="8" Background="Transparent"
+                                             Foreground="#60A5FA" Minimum="0" Maximum="100" Value="0"
+                                             VerticalAlignment="Stretch" BorderThickness="0"/>
+                            </Border>
                         </Grid>
                     </Border>
                 </Grid>
@@ -924,6 +945,12 @@ function Set-Operation {
     $c['completionBar'].Visibility = 'Collapsed'
     $c['progressBar'].Value = 0
     $c['lblStatusState'].Text = 'RUNNING'
+    $c['lblProgressState'].Text = 'RUNNING'
+    $c['lblProgressText'].Text = $Title
+    $c['lblProgressPct'].Text = '0%'
+    $bc = New-Object System.Windows.Media.BrushConverter
+    $c['lblProgressState'].Foreground = $bc.ConvertFrom('#F59E0B')
+    $c['progressBar'].Foreground = $bc.ConvertFrom('#F59E0B')
     $script:opStartTime = Get-Date
     $script:cancelRequested = $false
     Clear-Console
@@ -954,6 +981,8 @@ function Set-Completed {
 
     $elapsed = Get-ElapsedTime
     $bc = New-Object System.Windows.Media.BrushConverter
+
+    # Update completion bar
     $c['completionBar'].Visibility = 'Visible'
 
     switch ($State) {
@@ -963,33 +992,73 @@ function Set-Completed {
             $c['lblCompletion'].Foreground = $bc.ConvertFrom('#22C55E')
             $c['lblStatusState'].Text = 'COMPLETED'
             $c['progressBar'].Value = 100
+            $c['progressBar'].Foreground = $bc.ConvertFrom('#22C55E')
+            $c['lblProgressState'].Text = 'COMPLETED'
+            $c['lblProgressState'].Foreground = $bc.ConvertFrom('#22C55E')
+            $c['lblProgressPct'].Text = '100%'
+            $c['lblProgressText'].Text = "Done in $elapsed"
         }
         'Failed' {
             $c['completionBar'].Background = $bc.ConvertFrom('#3A1A1A')
             $c['lblCompletion'].Text = [char]0x2717 + " FAILED in $elapsed"
             $c['lblCompletion'].Foreground = $bc.ConvertFrom('#EF4444')
             $c['lblStatusState'].Text = 'FAILED'
+            $c['progressBar'].Foreground = $bc.ConvertFrom('#EF4444')
+            $c['lblProgressState'].Text = 'FAILED'
+            $c['lblProgressState'].Foreground = $bc.ConvertFrom('#EF4444')
+            $c['lblProgressPct'].Text = ''
+            $c['lblProgressText'].Text = "Failed after $elapsed"
         }
         'Cancelled' {
             $c['completionBar'].Background = $bc.ConvertFrom('#3A2A1A')
             $c['lblCompletion'].Text = [char]0x26A0 + " CANCELLED in $elapsed"
             $c['lblCompletion'].Foreground = $bc.ConvertFrom('#F59E0B')
             $c['lblStatusState'].Text = 'CANCELLED'
+            $c['progressBar'].Foreground = $bc.ConvertFrom('#F59E0B')
+            $c['lblProgressState'].Text = 'CANCELLED'
+            $c['lblProgressState'].Foreground = $bc.ConvertFrom('#F59E0B')
+            $c['lblProgressPct'].Text = ''
+            $c['lblProgressText'].Text = "Cancelled after $elapsed"
         }
         'Timeout' {
             $c['completionBar'].Background = $bc.ConvertFrom('#3A2A1A')
             $c['lblCompletion'].Text = [char]0x23F1 + " TIMEOUT after $elapsed"
             $c['lblCompletion'].Foreground = $bc.ConvertFrom('#F97316')
             $c['lblStatusState'].Text = 'TIMEOUT'
+            $c['progressBar'].Foreground = $bc.ConvertFrom('#F97316')
+            $c['lblProgressState'].Text = 'TIMEOUT'
+            $c['lblProgressState'].Foreground = $bc.ConvertFrom('#F97316')
+            $c['lblProgressPct'].Text = ''
+            $c['lblProgressText'].Text = "Timeout after $elapsed"
         }
     }
 }
 
 function Set-Status {
     param([string]$Text, [string]$State = 'READY', [int]$Progress = -1)
+    # Update header status labels
     $c['lblStatusText'].Text  = $Text
     $c['lblStatusState'].Text = $State
-    if ($Progress -ge 0) { $c['progressBar'].Value = $Progress }
+    # Update progress area labels
+    $c['lblProgressText'].Text = $Text
+    $c['lblProgressState'].Text = $State
+    if ($Progress -ge 0) {
+        $c['progressBar'].Value = $Progress
+        $c['lblProgressPct'].Text = "$Progress%"
+    }
+    # Color the progress state label based on state
+    $bc = New-Object System.Windows.Media.BrushConverter
+    switch ($State) {
+        'RUNNING' {
+            $c['lblProgressState'].Foreground = $bc.ConvertFrom('#F59E0B')
+            $c['progressBar'].Foreground = $bc.ConvertFrom('#60A5FA')
+        }
+        'READY' {
+            $c['lblProgressState'].Foreground = $bc.ConvertFrom('#60A5FA')
+            $c['progressBar'].Foreground = $bc.ConvertFrom('#60A5FA')
+            $c['lblProgressPct'].Text = ''
+        }
+    }
 }
 
 function Show-BrowseDialog {
@@ -1229,7 +1298,7 @@ function Invoke-RemoveMdm {
     try {
         Set-Operation ($script:currentModel, ([char]0x2014) -ne $null)[0] 'REMOVE MDM (ADB)'
         Write-Console ('Connecting via ADB: ' + $script:currentSerial)
-        Set-Status 'Removing MDM...' 'RUNNING' 20
+        Set-Status 'Scanning MDM packages...' 'RUNNING' 20
         $result = Invoke-SamsungMtpAdbButton -Id 'remove-mdm' -PlatformTools $platformTools -Serial $script:currentSerial
         if ($result.Data) {
             $removed = $result.Data.Removed.Count
@@ -1247,6 +1316,7 @@ function Invoke-RemoveMdm {
                 }
             }
             Write-Console ('Removed ' + $removed + '/' + $total + ' packages')
+            Set-Status 'Finalizing...' 'RUNNING' 80
         }
         Set-Completed ($result.State -eq 'Completed')
     } catch {
@@ -1263,6 +1333,7 @@ function Invoke-AllianceQr {
     }
     try {
         Set-Operation ([char]0x2014) 'ALLIANCE SHIELD X (QR)'
+        Set-Status 'Opening Alliance Shield...' 'RUNNING' 50
         $result = Invoke-SamsungMtpAdbButton -Id 'alliance-qr' -PlatformTools $platformTools -Serial $script:currentSerial
         $ok = $result.State -eq 'Launched'
         Write-Console $result.Message $(if ($ok) { 'OK' } else { 'FAIL' }) $(if ($ok) { '#22C55E' } else { '#EF4444' })
@@ -1282,6 +1353,7 @@ function Invoke-EnableAdb {
     try {
         Set-Operation ([char]0x2014) 'ENABLE ADB (QR)'
         Write-Console 'Enabling developer options...'
+        Set-Status 'Enabling ADB...' 'RUNNING' 50
         $result = Invoke-SamsungMtpAdbButton -Id 'enable-adb-qr' -PlatformTools $platformTools -Serial $script:currentSerial
         Write-Console 'Developer options enabled' 'OK' '#22C55E'
         Write-Console 'ADB debugging enabled'     'OK' '#22C55E'
@@ -1464,6 +1536,7 @@ $c['btnRebootDevice'].Add_Click({
     try {
         Set-Operation ([char]0x2014) 'REBOOT DEVICE'
         Write-Console 'Sending reboot command...'
+        Set-Status 'Sending reboot...' 'RUNNING' 50
         Invoke-TabletAdb -PlatformTools $platformTools -Serial $script:currentSerial -Operation Reboot -RebootTarget system
         Write-Console 'Reboot sent' 'OK' '#22C55E'
         Set-Completed $true
@@ -1480,6 +1553,7 @@ $c['btnRepairSerial'].Add_Click({
     try {
         Set-Operation ([char]0x2014) 'REPAIR SERIAL'
         Write-Console 'Reading serial numbers...'
+        Set-Status 'Checking serial...' 'RUNNING' 50
         $result = Invoke-SamsungMtpAdbButton -Id 'repair-serial' -PlatformTools $platformTools -Serial $script:currentSerial
         $ok = $result.State -eq 'OK'
         Write-Console $result.Message $(if ($ok) { 'OK' } else { 'WARN' }) $(if ($ok) { '#22C55E' } else { '#F59E0B' })
@@ -1500,6 +1574,7 @@ $c['btnChangeSn'].Add_Click({
     try {
         Set-Operation ([char]0x2014) 'CHANGE SN'
         Write-Console ('Writing new SN: ' + $val)
+        Set-Status 'Writing serial...' 'RUNNING' 50
         $result = Invoke-SamsungMtpAdbButton -Id 'change-sn' -PlatformTools $platformTools -Serial $script:currentSerial -NewValue $val
         $ok = $result.State -eq 'Completed'
         Write-Console $result.Message $(if ($ok) { 'OK' } else { 'WARN' }) $(if ($ok) { '#22C55E' } else { '#F59E0B' })
@@ -1519,6 +1594,7 @@ $c['btnChangeCsc'].Add_Click({
     try {
         Set-Operation ([char]0x2014) 'CHANGE CSC'
         Write-Console ('Setting CSC: ' + $val)
+        Set-Status 'Setting CSC...' 'RUNNING' 50
         $result = Invoke-SamsungMtpAdbButton -Id 'change-csc' -PlatformTools $platformTools -Serial $script:currentSerial -NewValue $val
         Write-Console $result.Message 'OK' '#22C55E'
         Set-Completed $true
